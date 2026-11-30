@@ -16,7 +16,7 @@ public class Mago extends Personagem {
 	private int manaAtual;
 
 	public Mago(String nome) throws PersonagemInvalidoException {
-		super(nome, 70, 25, 8, "Magia, inteligência e ataques elementais! ");
+		super(nome, 100, 25, 8, "Magia, inteligência e ataques elementais! ");
 
 		this.manaMaxima = 10;
 		this.manaAtual = 0;

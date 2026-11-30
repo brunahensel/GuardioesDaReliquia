@@ -114,5 +114,6 @@ public abstract class Inimigo {
 	
 	public abstract boolean deveUsarEspecial();
 	public void aposAcao(boolean usouEspecial) {
-	}  
+	}
+ 
 }

@@ -16,7 +16,7 @@ public class Arqueiro extends Personagem {
 
 
 	public Arqueiro(String nome) throws PersonagemInvalidoException {
-		super(nome, 80, 22, 10, "Combate à distância, agilidade e precisão! ");
+		super(nome, 100, 22, 10, "Combate à distância, agilidade e precisão! ");
 
 		this.precisaoMaxima = 10;
 		this.precisaoAtual = 0;

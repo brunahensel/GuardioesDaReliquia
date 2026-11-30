@@ -51,4 +51,5 @@ public class Inventario {
 	public String toString() {
 		return "Inventário: " + itens.size() + " item(ns)";
 	}
+
 }

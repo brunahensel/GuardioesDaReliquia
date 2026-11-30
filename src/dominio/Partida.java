@@ -133,6 +133,5 @@ public class Partida {
 
 		return log;
 	}
-
 	
 }

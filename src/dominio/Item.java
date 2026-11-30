@@ -6,7 +6,7 @@ public class Item {
 	
 	//nomes padroes
 	public static final String nomePocao = "Poção de Cura";
-	public static final int curaPocao = 40;
+	public static final int curaPocao = 100;
 	
 	private final String nome;
 	private final int cura;

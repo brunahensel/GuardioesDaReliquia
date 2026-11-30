@@ -165,9 +165,10 @@ public abstract class Personagem {
     }
 
     
-    // Método abstrato para habilidade especial
+    //metodo abstrato para habilidade especial
     public abstract boolean podeUsarHabilidade();
     public abstract int habilidadeEspecial() throws AcaoInvalidaException;
+
 
 }
 
