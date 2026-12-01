@@ -30,6 +30,11 @@ public class Inventario {
 		return itens.isEmpty();
 	}
 	
+	public void limpar() {
+	    itens.clear();
+	}
+	
+	
 	//vai dar acesso por posição
 	public Item getItem(int indice) {
 		return itens.get(indice);
