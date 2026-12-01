@@ -24,6 +24,19 @@ public class Malakar extends Inimigo {
 		return defesaAtual;
 	}
 	
+	// Retorna se o Malakar já utilizou sua habilidade especial 
+	
+	public boolean isEspecialUsado() {
+	    return especialUsado;
+	}
+
+	//Atualiza o estado de utilização de habilidade especial 
+	// para o especialUsado e fala se a habilidade já foi utilizada 
+	
+	public void setEspecialUsado(boolean especialUsado) {
+	    this.especialUsado = especialUsado;
+	}
+	
 	//sets
 	public void setDefesaMax(int defesaMax) throws InimigoInvalidoException {
 		if (defesaMax <= 0) {
