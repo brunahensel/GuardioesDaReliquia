@@ -28,7 +28,6 @@ public class Partida {
 		this.inventario = new Inventario();
 		this.inimigos = new ArrayList<Inimigo>();
 		
-		this.inventario = new Inventario();
 		for (int i = 0; i < 3; i++) {
 		    inventario.addItem(Item.pocao());
 		}
@@ -71,6 +70,30 @@ public class Partida {
 
 	public int getInimigosDerrotados() {
 		return indiceInimigoAtual;
+	}
+	
+	// Verifica o índice do inimigo 
+	
+	public void restaurarAndamento(int indiceInimigo, int pontuacao) {
+	    if (indiceInimigo < 0 || indiceInimigo > inimigos.size()) {
+	        throw new IllegalArgumentException("Índice de inimigo inválido.");
+	    }
+	    // impede que a partida seja carregada com pontuação negativa 
+	    
+	    if (pontuacao < 0) {
+	        throw new IllegalArgumentException("A pontuação não pode ser negativa.");
+	    }
+	    
+	    // atualiza o inimigo atual e a pontuação com os valores que vieram do arquivo salvo 
+	    this.indiceInimigoAtual = indiceInimigo;
+	    this.pontuacao = pontuacao;
+
+	    //recria o combate 
+	    if (indiceInimigoAtual < inimigos.size() && !jogador.estaDerrotado()) {
+	        combate = new Combate(jogador, inimigos.get(indiceInimigoAtual), inventario);
+	    } else {
+	        combate = null;
+	    }
 	}
 	
 
