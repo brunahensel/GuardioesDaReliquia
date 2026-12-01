@@ -29,7 +29,19 @@ public class Guerreiro extends Personagem {
 
 	public int getEnergiaAtual() {
 		return energiaAtual;
+		
+		
 
+	}
+	
+	public void setEnergiaAtual(int energiaAtual) throws PersonagemInvalidoException {
+	    if (energiaAtual < 0 || energiaAtual > energiaMaxima) {
+	        throw new PersonagemInvalidoException(
+	                "A energia deve estar entre zero e a energia máxima.");
+	    }
+
+	    this.energiaAtual = energiaAtual;
+	    
 	}
 
 	@Override
