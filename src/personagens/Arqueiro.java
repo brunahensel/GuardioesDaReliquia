@@ -39,6 +39,8 @@ public class Arqueiro extends Personagem {
 	    if (precisaoAtual < 0 || precisaoAtual > precisaoMaxima) {
 	        throw new PersonagemInvalidoException(
 	                "A precisão deve estar entre zero e a precisão máxima.");
+	    /*Metodo que permite a restauracao da precisao*/
+	    
 	    }
 
 	    this.precisaoAtual = precisaoAtual;
