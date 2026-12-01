@@ -55,6 +55,10 @@ public abstract class Personagem {
     public boolean isDefendendo() {
         return defendendo;
     }
+    
+    public void setDefendendo(boolean defendendo) {
+        this.defendendo = defendendo;
+    }
 
     //sets
     public void setVidaMaxima(int vidaMaxima) throws PersonagemInvalidoException {
@@ -71,8 +75,8 @@ public abstract class Personagem {
     }
 
     public void setVidaAtual(int vidaAtual) throws PersonagemInvalidoException {
-        if (vidaAtual > vidaMaxima) {
-            throw new PersonagemInvalidoException("A vida atual não pode ser maior que a vida máxima");
+        if (vidaAtual < 0 || vidaAtual > vidaMaxima) {
+            throw new PersonagemInvalidoException("A vida atual não pode ser maior que a vida máxima nem menor que zero");
         }
 
         this.vidaAtual = vidaAtual;
