@@ -1,3 +1,4 @@
+
 package telas;
 
 import java.awt.BorderLayout;
@@ -17,6 +18,7 @@ import javax.swing.JTextArea;
 
 import dominio.Partida;
 import excecoes.AcaoInvalidaException;
+import excecoes.PersistenciaException;
 import inimigos.Inimigo;
 import personagens.Arqueiro;
 import personagens.Guerreiro;
@@ -25,295 +27,321 @@ import personagens.Personagem;
 
 public class TelaCombate extends JFrame {
 
-	private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L;
 
-	private Partida partida;
+    private Partida partida;
+    private Inimigo inimigoEmTela;
 
-	private Inimigo inimigoEmTela;
+    // Informacoes do topo
+    private JLabel lblPontuacao;
 
-	//informacoes do topo
-	private JLabel lblPontuacao;
+    // Jogador
+    private JLabel lblNomeJogador;
+    private JProgressBar barraJogador;
+    private JLabel lblRecurso;
 
-	//jogador
-	private JLabel lblNomeJogador;
-	private JProgressBar barraJogador;
-	private JLabel lblRecurso;
+    // Inimigo
+    private JLabel lblNomeInimigo;
+    private JProgressBar barraInimigo;
+    private JLabel lblInfoInimigo;
 
-	//inimigo
-	private JLabel lblNomeInimigo;
-	private JProgressBar barraInimigo;
-	private JLabel lblInfoInimigo;
+    // Log do combate
+    private JTextArea areaLog;
 
-	//log do combate
-	private JTextArea areaLog;
+    // Botoes
+    private JButton btnAtacar;
+    private JButton btnDefender;
+    private JButton btnHabilidade;
+    private JButton btnPocao;
+    private JButton btnMenu;
 
-	//botoes
-	private JButton btnAtacar;
-	private JButton btnDefender;
-	private JButton btnHabilidade;
-	private JButton btnPocao;
-	private JButton btnMenu;
+    public TelaCombate(Partida partida) {
+        this.partida = partida;
+        this.inimigoEmTela = partida.getInimigoAtual();
 
-	public TelaCombate(Partida partida) {
-		this.partida = partida;
-		this.inimigoEmTela = partida.getInimigoAtual();
+        // Configuracoes da janela
+        setTitle("Combate");
+        setSize(650, 500);
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLayout(new BorderLayout());
 
-		//configuracoes da janela
-		setTitle("Combate");
-		setSize(650, 500);
-		setLocationRelativeTo(null);
-		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-		setLayout(new BorderLayout());
+        criarTopo();
+        criarLog();
+        criarBotoes();
 
-		criarTopo();
-		criarLog();
-		criarBotoes();
+        Personagem jogador = partida.getJogador();
 
-		Personagem jogador = partida.getJogador();
-		areaLog.append("Combate iniciado!\n");
-		areaLog.append(jogador.getNome() + " enfrenta " + inimigoEmTela.getNome() + ".\n\n");
+        areaLog.append("Combate iniciado!\n");
+        areaLog.append(jogador.getNome() + " enfrenta "
+                + inimigoEmTela.getNome() + ".\n\n");
 
-		atualizarTela();
-	}
+        atualizarTela();
+    }
 
-	//parte de cima -> pontuacao, jogador e inimigo
-	private void criarTopo() {
-		lblPontuacao = new JLabel("", JLabel.CENTER);
+    // Parte de cima
+    private void criarTopo() {
+        lblPontuacao = new JLabel("", JLabel.CENTER);
 
-		//painel do jogador
-		lblNomeJogador = new JLabel(partida.getJogador().getNome() + " ("
-				+ partida.getJogador().getClass().getSimpleName() + ")", JLabel.CENTER);
-		barraJogador = new JProgressBar();
-		barraJogador.setStringPainted(true);
-		barraJogador.setForeground(new Color(40, 160, 60));
-		lblRecurso = new JLabel("", JLabel.CENTER);
+        lblNomeJogador = new JLabel(
+                partida.getJogador().getNome() + " ("
+                + partida.getJogador().getClass().getSimpleName() + ")",
+                JLabel.CENTER);
 
-		JPanel painelJogador = new JPanel(new GridLayout(3, 1, 5, 5));
-		painelJogador.add(lblNomeJogador);
-		painelJogador.add(barraJogador);
-		painelJogador.add(lblRecurso);
+        barraJogador = new JProgressBar();
+        barraJogador.setStringPainted(true);
+        barraJogador.setForeground(new Color(40, 160, 60));
 
-		//painel do inimigo
-		lblNomeInimigo = new JLabel("", JLabel.CENTER);
-		barraInimigo = new JProgressBar();
-		barraInimigo.setStringPainted(true);
-		barraInimigo.setForeground(new Color(190, 40, 40));
-		lblInfoInimigo = new JLabel("", JLabel.CENTER);
+        lblRecurso = new JLabel("", JLabel.CENTER);
 
-		JPanel painelInimigo = new JPanel(new GridLayout(3, 1, 5, 5));
-		painelInimigo.add(lblNomeInimigo);
-		painelInimigo.add(barraInimigo);
-		painelInimigo.add(lblInfoInimigo);
+        JPanel painelJogador = new JPanel(new GridLayout(3, 1, 5, 5));
+        painelJogador.add(lblNomeJogador);
+        painelJogador.add(barraJogador);
+        painelJogador.add(lblRecurso);
 
-		//junta os dois lado a lado
-		JPanel painelLutadores = new JPanel(new GridLayout(1, 2, 20, 0));
-		painelLutadores.add(painelJogador);
-		painelLutadores.add(painelInimigo);
+        lblNomeInimigo = new JLabel("", JLabel.CENTER);
 
-		JPanel painelTopo = new JPanel(new BorderLayout(0, 10));
-		painelTopo.add(lblPontuacao, BorderLayout.NORTH);
-		painelTopo.add(painelLutadores, BorderLayout.CENTER);
+        barraInimigo = new JProgressBar();
+        barraInimigo.setStringPainted(true);
+        barraInimigo.setForeground(new Color(190, 40, 40));
 
-		add(painelTopo, BorderLayout.NORTH);
-	}
+        lblInfoInimigo = new JLabel("", JLabel.CENTER);
 
-	//centro -> area de texto com o que aconteceu no combate
-	private void criarLog() {
-		areaLog = new JTextArea();
-		areaLog.setEditable(false);
-		areaLog.setLineWrap(true);
-		areaLog.setWrapStyleWord(true);
+        JPanel painelInimigo = new JPanel(new GridLayout(3, 1, 5, 5));
+        painelInimigo.add(lblNomeInimigo);
+        painelInimigo.add(barraInimigo);
+        painelInimigo.add(lblInfoInimigo);
 
-		JScrollPane scroll = new JScrollPane(areaLog); // barra de rolagem
-		add(scroll, BorderLayout.CENTER);
-	}
+        JPanel painelLutadores = new JPanel(new GridLayout(1, 2, 20, 0));
+        painelLutadores.add(painelJogador);
+        painelLutadores.add(painelInimigo);
 
-	//parte de baixo -> botoes de acao
-	private void criarBotoes() {
-		btnAtacar = new JButton("Atacar");
-		btnDefender = new JButton("Defender");
-		btnHabilidade = new JButton("Habilidade");
-		btnPocao = new JButton("Poção");
-		btnMenu = new JButton("Menu");
-		btnMenu.setEnabled(false); //so libera quando a partida terminar
+        JPanel painelTopo = new JPanel(new BorderLayout(0, 10));
+        painelTopo.add(lblPontuacao, BorderLayout.NORTH);
+        painelTopo.add(painelLutadores, BorderLayout.CENTER);
 
-		JPanel painelBotoes = new JPanel(new GridLayout(1, 5, 5, 5));
-		painelBotoes.add(btnAtacar);
-		painelBotoes.add(btnDefender);
-		painelBotoes.add(btnHabilidade);
-		painelBotoes.add(btnPocao);
-		painelBotoes.add(btnMenu);
-		add(painelBotoes, BorderLayout.SOUTH);
+        add(painelTopo, BorderLayout.NORTH);
+    }
 
-		btnAtacar.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				atacar();
-			}
-		});
+    // Centro: area de texto
+    private void criarLog() {
+        areaLog = new JTextArea();
+        areaLog.setEditable(false);
+        areaLog.setLineWrap(true);
+        areaLog.setWrapStyleWord(true);
 
-		btnDefender.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				defender();
-			}
-		});
+        JScrollPane scroll = new JScrollPane(areaLog);
+        add(scroll, BorderLayout.CENTER);
+    }
 
-		btnHabilidade.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				usarHabilidade();
-			}
-		});
+    // Parte de baixo: botoes
+    private void criarBotoes() {
+        btnAtacar = new JButton("Atacar");
+        btnDefender = new JButton("Defender");
+        btnHabilidade = new JButton("Habilidade");
+        btnPocao = new JButton("Poção");
+        btnMenu = new JButton("Menu");
 
-		btnPocao.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				usarPocao();
-			}
-		});
+        btnMenu.setEnabled(false);
 
-		btnMenu.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				voltarAoMenu();
-			}
-		});
-	}
+        JPanel painelBotoes = new JPanel(new GridLayout(1, 5, 5, 5));
+        painelBotoes.add(btnAtacar);
+        painelBotoes.add(btnDefender);
+        painelBotoes.add(btnHabilidade);
+        painelBotoes.add(btnPocao);
+        painelBotoes.add(btnMenu);
 
-	//acoes do jogador 
-	private void atacar() {
-		try {
-			String log = partida.getCombate().atacar();
-			depoisDaAcao(log);
-		} catch (AcaoInvalidaException e) {
-			mostrarAviso(e.getMessage());
-		}
-	}
+        add(painelBotoes, BorderLayout.SOUTH);
 
-	private void defender() {
-		try {
-			String log = partida.getCombate().defender();
-			depoisDaAcao(log);
-		} catch (AcaoInvalidaException e) {
-			mostrarAviso(e.getMessage());
-		}
-	}
+        btnAtacar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                atacar();
+            }
+        });
 
-	private void usarHabilidade() {
-		try {
-			String log = partida.getCombate().usarHabilidade();
-			depoisDaAcao(log);
-		} catch (AcaoInvalidaException e) {
-			mostrarAviso(e.getMessage());
-		}
-	}
+        btnDefender.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                defender();
+            }
+        });
 
-	private void usarPocao() {
-		try {
-			String log = partida.getCombate().usarPocao();
-			depoisDaAcao(log);
-		} catch (AcaoInvalidaException e) {
-			mostrarAviso(e.getMessage());
-		}
-	}
+        btnHabilidade.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                usarHabilidade();
+            }
+        });
 
-	//roda depois de toda acao e confere se o combate acabou atualiza a tela
-	//se a partida terminou encerra o jogo
-	private void depoisDaAcao(String logDoCombate) {
-		String logFim = partida.verificarFimCombate();
+        btnPocao.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                usarPocao();
+            }
+        });
 
-		areaLog.append(logDoCombate + logFim + "\n");
-		areaLog.setCaretPosition(areaLog.getDocument().getLength()); // rola até o fim
+        btnMenu.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                voltarAoMenu();
+            }
+        });
+    }
 
-		// se veio um novo inimigo, passa a mostrar ele
-		if (partida.getInimigoAtual() != null) {
-			inimigoEmTela = partida.getInimigoAtual();
-		}
+    // Acoes do jogador
+    private void atacar() {
+        try {
+            String log = partida.getCombate().atacar();
+            depoisDaAcao(log);
+        } catch (AcaoInvalidaException e) {
+            mostrarAviso(e.getMessage());
+        }
+    }
 
-		atualizarTela();
+    private void defender() {
+        try {
+            String log = partida.getCombate().defender();
+            depoisDaAcao(log);
+        } catch (AcaoInvalidaException e) {
+            mostrarAviso(e.getMessage());
+        }
+    }
 
-		//depois que a partida acaba get combate é null
-		//nunca mais chama os botoes de acao
-		if (partida.partidaFinalizada()) {
-			fimDeJogo();
-		}
-	}
+    private void usarHabilidade() {
+        try {
+            String log = partida.getCombate().usarHabilidade();
+            depoisDaAcao(log);
+        } catch (AcaoInvalidaException e) {
+            mostrarAviso(e.getMessage());
+        }
+    }
 
-	//atualização da tela
-	private void atualizarTela() {
-		Personagem jogador = partida.getJogador();
+    private void usarPocao() {
+        try {
+            String log = partida.getCombate().usarPocao();
+            depoisDaAcao(log);
+        } catch (AcaoInvalidaException e) {
+            mostrarAviso(e.getMessage());
+        }
+    }
 
-		lblPontuacao.setText("Pontuação: " + partida.getPontuacao()
-				+ "   |   Inimigos derrotados: " + partida.getInimigosDerrotados());
+    // Mostra avisos
+    private void mostrarAviso(String mensagem) {
+        JOptionPane.showMessageDialog(this, mensagem,
+                "Aviso", JOptionPane.WARNING_MESSAGE);
+    }
 
-		//jogador
-		atualizarBarra(barraJogador, jogador.getVidaAtual(), jogador.getVidaMaxima());
-		lblRecurso.setText(textoRecurso(jogador));
+    // Executa depois de cada acao
+    private void depoisDaAcao(String logDoCombate) {
+        String logFim = partida.verificarFimCombate();
 
-		//inimigo
-		lblNomeInimigo.setText(inimigoEmTela.getNome());
-		atualizarBarra(barraInimigo, inimigoEmTela.getVidaAtual(), inimigoEmTela.getVidaMaxima());
-		lblInfoInimigo.setText("Ataque: " + inimigoEmTela.getAtaqueBase()
-				+ " | Defesa: " + inimigoEmTela.getDefesa()
-				+ " | " + inimigoEmTela.getEspecialidade());
+        areaLog.append(logDoCombate + logFim + "\n");
+        areaLog.setCaretPosition(areaLog.getDocument().getLength());
 
-		//botoes
-		btnHabilidade.setEnabled(jogador.podeUsarHabilidade());
+        if (partida.getInimigoAtual() != null) {
+            inimigoEmTela = partida.getInimigoAtual();
+        }
 
-		int pocoes = partida.getInventario().quantidadeItens();
-		btnPocao.setText("Poção (" + pocoes + ")");
-		btnPocao.setEnabled(!partida.getInventario().inventarioVazio());
-	}
+        atualizarTela();
 
-	private void atualizarBarra(JProgressBar barra, int atual, int maximo) {
-		barra.setMaximum(maximo);
-		barra.setValue(atual);
-		barra.setString(atual + " / " + maximo);
-	}
+        if (partida.partidaFinalizada()) {
+            fimDeJogo();
+        }
+    }
 
-	//cada classe tem um recurso diferente (energia, mana, precisão).
-	//instanceof é para descobrir qual é e chamar o getter certo.
-	private String textoRecurso(Personagem jogador) {
-		if (jogador instanceof Guerreiro) {
-			Guerreiro g = (Guerreiro) jogador;
-			return "Energia: " + g.getEnergiaAtual() + "/" + g.getEnergiaMaxima();
-		} else if (jogador instanceof Mago) {
-			Mago m = (Mago) jogador;
-			return "Mana: " + m.getManaAtual() + "/" + m.getManaMaxima();
-		} else if (jogador instanceof Arqueiro) {
-			Arqueiro a = (Arqueiro) jogador;
-			return "Precisão: " + a.getPrecisaoAtual() + "/" + a.getPrecisaoMaxima();
-		}
-		return "";
-	}
+    // Atualizacao da tela
+    private void atualizarTela() {
+        Personagem jogador = partida.getJogador();
 
-	//fim de jogo
-	private void fimDeJogo() {
-		btnAtacar.setEnabled(false);
-		btnDefender.setEnabled(false);
-		btnHabilidade.setEnabled(false);
-		btnPocao.setEnabled(false);
-		btnMenu.setEnabled(true);
+        lblPontuacao.setText("Pontuação: " + partida.getPontuacao()
+                + " | Inimigos derrotados: "
+                + partida.getInimigosDerrotados());
 
-		String mensagem;
-		if (partida.partidaVencida()) {
-			mensagem = "VITÓRIA! Você derrotou todos os inimigos.";
-		} else {
-			mensagem = "DERROTA! Você foi derrotado.";
-		}
-		mensagem += "\nPontuação final: " + partida.getPontuacao();
+        atualizarBarra(barraJogador,
+                jogador.getVidaAtual(), jogador.getVidaMaxima());
 
-		JOptionPane.showMessageDialog(this, mensagem, "Fim de jogo", JOptionPane.INFORMATION_MESSAGE);
-	}
+        lblRecurso.setText(textoRecurso(jogador));
 
-	private void mostrarAviso(String mensagem) {
-		JOptionPane.showMessageDialog(this, mensagem, "Ação inválida", JOptionPane.WARNING_MESSAGE);
-	}
+        // Inimigo
+        lblNomeInimigo.setText(inimigoEmTela.getNome());
 
-	private void voltarAoMenu() {
-		MenuPrincipal menu = new MenuPrincipal();
-		menu.setVisible(true);
-		dispose();
-	}
+        atualizarBarra(barraInimigo,
+                inimigoEmTela.getVidaAtual(), inimigoEmTela.getVidaMaxima());
+
+        lblInfoInimigo.setText("Ataque: " + inimigoEmTela.getAtaqueBase()
+                + " | Defesa: " + inimigoEmTela.getDefesa()
+                + " | " + inimigoEmTela.getEspecialidade());
+
+        // Botoes
+        btnHabilidade.setEnabled(jogador.podeUsarHabilidade());
+
+        int pocoes = partida.getInventario().quantidadeItens();
+
+        btnPocao.setText("Poção (" + pocoes + ")");
+        btnPocao.setEnabled(!partida.getInventario().inventarioVazio());
+    }
+
+    private void atualizarBarra(JProgressBar barra, int atual, int maximo) {
+        barra.setMaximum(maximo);
+        barra.setValue(atual);
+        barra.setString(atual + " / " + maximo);
+    }
+
+    // Identifica o recurso de cada personagem
+    private String textoRecurso(Personagem jogador) {
+        if (jogador instanceof Guerreiro) {
+            Guerreiro g = (Guerreiro) jogador;
+            return "Energia: " + g.getEnergiaAtual()
+                    + "/" + g.getEnergiaMaxima();
+
+        } else if (jogador instanceof Mago) {
+            Mago m = (Mago) jogador;
+            return "Mana: " + m.getManaAtual()
+                    + "/" + m.getManaMaxima();
+
+        } else if (jogador instanceof Arqueiro) {
+            Arqueiro a = (Arqueiro) jogador;
+            return "Precisão: " + a.getPrecisaoAtual()
+                    + "/" + a.getPrecisaoMaxima();
+        }
+
+        return "";
+    }
+
+    // Fim de jogo
+    private void fimDeJogo() {
+        btnAtacar.setEnabled(false);
+        btnDefender.setEnabled(false);
+        btnHabilidade.setEnabled(false);
+        btnPocao.setEnabled(false);
+        btnMenu.setEnabled(true);
+
+        String mensagem;
+
+        if (partida.partidaVencida()) {
+            mensagem = "VITÓRIA! Você derrotou todos os inimigos.";
+        } else {
+            mensagem = "DERROTA! Você foi derrotado.";
+        }
+
+        try {
+            partida.registrarRanking();
+            mensagem += "\nPontuação registrada no ranking!";
+        } catch (PersistenciaException e) {
+            mensagem += "\nNão foi possível registrar o ranking: "
+                    + e.getMessage();
+        }
+
+        mensagem += "\nPontuação final: " + partida.getPontuacao();
+
+        JOptionPane.showMessageDialog(this, mensagem,
+                "Fim de jogo", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    // VOLTAR AO MENU
+    private void voltarAoMenu() {
+        new MenuPrincipal().setVisible(true);
+        dispose();
+    }
 }

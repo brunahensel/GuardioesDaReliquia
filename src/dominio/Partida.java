@@ -1,6 +1,6 @@
 package dominio;
 
-import java.util.ArrayList;                         
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -22,6 +22,7 @@ public class Partida {
 	private int indiceInimigoAtual;
 	private int pontuacao;
 	private Combate combate;
+	private boolean rankingRegistrado;
 
 	public Partida(Personagem jogador) throws InimigoInvalidoException {
 
@@ -29,9 +30,9 @@ public class Partida {
 
 		this.inventario = new Inventario();
 		this.inimigos = new ArrayList<Inimigo>();
-		
+
 		for (int i = 0; i < 3; i++) {
-		    inventario.addItem(Item.pocao());
+			inventario.addItem(Item.pocao());
 		}
 
 		inimigos.add(new Gruk());
@@ -42,6 +43,8 @@ public class Partida {
 		this.pontuacao = 0;
 
 		this.combate = new Combate(jogador, inimigos.get(indiceInimigoAtual), inventario);
+
+		this.rankingRegistrado = false;
 	}
 
 	// Gets
@@ -73,31 +76,31 @@ public class Partida {
 	public int getInimigosDerrotados() {
 		return indiceInimigoAtual;
 	}
-	
-	// Verifica o índice do inimigo 
-	
-	public void restaurarAndamento(int indiceInimigo, int pontuacao) {
-	    if (indiceInimigo < 0 || indiceInimigo > inimigos.size()) {
-	        throw new IllegalArgumentException("Índice de inimigo inválido.");
-	    }
-	    // impede que a partida seja carregada com pontuação negativa 
-	    
-	    if (pontuacao < 0) {
-	        throw new IllegalArgumentException("A pontuação não pode ser negativa.");
-	    }
-	    
-	    // atualiza o inimigo atual e a pontuação com os valores que vieram do arquivo salvo 
-	    this.indiceInimigoAtual = indiceInimigo;
-	    this.pontuacao = pontuacao;
 
-	    //recria o combate 
-	    if (indiceInimigoAtual < inimigos.size() && !jogador.estaDerrotado()) {
-	        combate = new Combate(jogador, inimigos.get(indiceInimigoAtual), inventario);
-	    } else {
-	        combate = null;
-	    }
+	// Verifica o índice do inimigo
+
+	public void restaurarAndamento(int indiceInimigo, int pontuacao) {
+		if (indiceInimigo < 0 || indiceInimigo > inimigos.size()) {
+			throw new IllegalArgumentException("Índice de inimigo inválido.");
+		}
+		// impede que a partida seja carregada com pontuação negativa
+
+		if (pontuacao < 0) {
+			throw new IllegalArgumentException("A pontuação não pode ser negativa.");
+		}
+
+		// atualiza o inimigo atual e a pontuação com os valores que vieram do arquivo
+		// salvo
+		this.indiceInimigoAtual = indiceInimigo;
+		this.pontuacao = pontuacao;
+
+		// recria o combate
+		if (indiceInimigoAtual < inimigos.size() && !jogador.estaDerrotado()) {
+			combate = new Combate(jogador, inimigos.get(indiceInimigoAtual), inventario);
+		} else {
+			combate = null;
+		}
 	}
-	
 
 	// Verifica estado da partida
 
@@ -121,23 +124,20 @@ public class Partida {
 			return 200;
 		}
 	}
-	 
-	// Registra o resultado do Ranking
+
+	// Registra o resultado do ranking
 	public void registrarRanking() throws PersistenciaException {
 
-	    if (!partidaVencida()) {
-	        return;
-	    }
+		if (!partidaFinalizada() || rankingRegistrado) {
+			return;
+		}
 
-	    GerenciadorRanking gerenciadorRanking = new GerenciadorRanking();
+		GerenciadorRanking gerenciadorRanking = new GerenciadorRanking();
 
-	    gerenciadorRanking.registrarPontuacao(
-	            jogador.getNome(),
-	            jogador.getClass().getSimpleName(),
-	            pontuacao
-	    );
+		gerenciadorRanking.registrarPontuacao(jogador.getNome(), jogador.getClass().getSimpleName(), pontuacao);
+
+		rankingRegistrado = true;
 	}
-	
 
 	// Verifica se o combate terminou
 
@@ -154,8 +154,6 @@ public class Partida {
 
 		pontuacao += calcularPontosInimigo(indiceInimigoAtual);
 
-		pontuacao += (jogador.getVidaAtual() / 10) * 10;
-
 		String log = combate.getInimigo().getNome() + " foi derrotado!\n";
 
 		indiceInimigoAtual++;
@@ -168,12 +166,15 @@ public class Partida {
 
 		} else {
 
+			pontuacao += (jogador.getVidaAtual() / 10) * 10;
+
 			combate = null;
 
 			log += "Parabéns! Você venceu todos os inimigos!\n";
 		}
 
 		return log;
+
 	}
-	
+
 }
