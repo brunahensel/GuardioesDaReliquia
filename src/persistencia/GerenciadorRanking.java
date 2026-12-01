@@ -21,17 +21,17 @@ public class GerenciadorRanking {
     public void registrarPontuacao(String nome, String classe,
             int pontuacao) throws PersistenciaException {
 
-    	if (nome == null || nome.trim().isEmpty()) {
-    	    throw new PersistenciaException("Nome inválido.");
-    	}
+        if (nome == null || nome.trim().isEmpty()) {
+            throw new PersistenciaException("Nome inválido.");
+        }
 
-    	if (classe == null || classe.trim().isEmpty()) {
-    	    throw new PersistenciaException("Classe inválida.");
-    	}
+        if (classe == null || classe.trim().isEmpty()) {
+            throw new PersistenciaException("Classe inválida.");
+        }
 
-    	if (pontuacao < 0) {
-    	    throw new PersistenciaException("Pontuação inválida.");
-    	}
+        if (pontuacao < 0) {
+            throw new PersistenciaException("Pontuação inválida.");
+        }
 
         List<String> linhas = new ArrayList<String>();
 
@@ -39,9 +39,8 @@ public class GerenciadorRanking {
 
         gerenciadorArquivos.gravarArquivo(arquivo, linhas, true);
     }
-    
-    //CONSULTA AO RANKING 
 
+    // CONSULTA AO RANKING
     public List<String> consultarRanking()
             throws PersistenciaException {
 
@@ -49,6 +48,18 @@ public class GerenciadorRanking {
             return new ArrayList<String>();
         }
 
-        return gerenciadorArquivos.lerArquivo(arquivo);
+        List<String> linhas = gerenciadorArquivos.lerArquivo(arquivo);
+
+        linhas.sort((linha1, linha2) -> {
+            String[] dados1 = linha1.split(";");
+            String[] dados2 = linha2.split(";");
+
+            int pontuacao1 = Integer.parseInt(dados1[2]);
+            int pontuacao2 = Integer.parseInt(dados2[2]);
+
+            return Integer.compare(pontuacao2, pontuacao1);
+        });
+
+        return linhas;
     }
 }
