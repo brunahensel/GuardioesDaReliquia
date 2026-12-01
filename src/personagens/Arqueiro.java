@@ -34,6 +34,16 @@ public class Arqueiro extends Personagem {
 		return precisaoAtual;
 
 	}
+	
+	public void setPrecisaoAtual(int precisaoAtual) throws PersonagemInvalidoException {
+	    if (precisaoAtual < 0 || precisaoAtual > precisaoMaxima) {
+	        throw new PersonagemInvalidoException(
+	                "A precisão deve estar entre zero e a precisão máxima.");
+	    }
+
+	    this.precisaoAtual = precisaoAtual;
+	}
+	
 
 	//Ataque normal (ataque base)
 
