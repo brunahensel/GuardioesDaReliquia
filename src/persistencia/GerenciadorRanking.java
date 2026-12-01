@@ -17,18 +17,21 @@ public class GerenciadorRanking {
         gerenciadorArquivos = new GerenciadorArquivos();
     }
 
+    // REGISTRAR PONTUACAO
     public void registrarPontuacao(String nome, String classe,
             int pontuacao) throws PersistenciaException {
 
-        if (nome == null || nome.trim().isEmpty()
-                || nome.contains(";")
-                || classe == null || classe.trim().isEmpty()
-                || classe.contains(";")
-                || pontuacao < 0) {
+    	if (nome == null || nome.trim().isEmpty()) {
+    	    throw new PersistenciaException("Nome inválido.");
+    	}
 
-            throw new PersistenciaException(
-                    "Dados inválidos para registrar no ranking.");
-        }
+    	if (classe == null || classe.trim().isEmpty()) {
+    	    throw new PersistenciaException("Classe inválida.");
+    	}
+
+    	if (pontuacao < 0) {
+    	    throw new PersistenciaException("Pontuação inválida.");
+    	}
 
         List<String> linhas = new ArrayList<String>();
 
@@ -36,6 +39,8 @@ public class GerenciadorRanking {
 
         gerenciadorArquivos.gravarArquivo(arquivo, linhas, true);
     }
+    
+    //CONSULTA AO RANKING 
 
     public List<String> consultarRanking()
             throws PersistenciaException {
