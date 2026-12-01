@@ -5,10 +5,12 @@ import java.util.List;
 import java.util.Objects;
 
 import excecoes.InimigoInvalidoException;
+import excecoes.PersistenciaException;
 import inimigos.Gruk;
 import inimigos.Inimigo;
 import inimigos.Malakar;
 import inimigos.ODestruidor;
+import persistencia.GerenciadorRanking;
 import personagens.Personagem;
 
 public class Partida {
@@ -119,6 +121,23 @@ public class Partida {
 			return 200;
 		}
 	}
+	 
+	// Registra o resultado do Ranking
+	public void registrarRanking() throws PersistenciaException {
+
+	    if (!partidaVencida()) {
+	        return;
+	    }
+
+	    GerenciadorRanking gerenciadorRanking = new GerenciadorRanking();
+
+	    gerenciadorRanking.registrarPontuacao(
+	            jogador.getNome(),
+	            jogador.getClass().getSimpleName(),
+	            pontuacao
+	    );
+	}
+	
 
 	// Verifica se o combate terminou
 
