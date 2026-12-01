@@ -34,6 +34,16 @@ public class Mago extends Personagem {
 		return manaAtual;
 
 	}
+	
+	public void setManaAtual(int manaAtual) throws PersonagemInvalidoException {
+	    if (manaAtual < 0 || manaAtual > manaMaxima) {
+	        throw new PersonagemInvalidoException(
+	                "A mana deve estar entre zero e a mana máxima.");
+	    }
+
+	    this.manaAtual = manaAtual;
+	}
+	
 
 	// Ataque normal(ataque base):
 
