@@ -1,2 +1,3 @@
 belly;Guerreiro;550
 Belly;Guerreiro;530
+bruna;Arqueiro;480

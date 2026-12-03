@@ -10,7 +10,7 @@ import excecoes.PersonagemInvalidoException;
 
 public class Mago extends Personagem {
 
-	private static final int MANA_HABILIDADE = 5;
+	private static final int MANA_HABILIDADE = 10;
 
 	private int manaMaxima;
 	private int manaAtual;

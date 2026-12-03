@@ -8,7 +8,7 @@ import excecoes.PersonagemInvalidoException;
 
 public class Guerreiro extends Personagem {
 
-	private static final int ENERGIA_HABILIDADE = 5;
+	private static final int ENERGIA_HABILIDADE = 10;
 	private int energiaMaxima;
 	private int energiaAtual;
 

@@ -9,7 +9,7 @@ import excecoes.PersonagemInvalidoException;
 
 public class Arqueiro extends Personagem {
 
-	private static final int ENERGIA_HABILIDADE = 5;
+	private static final int ENERGIA_HABILIDADE = 10;
 
 	private int precisaoMaxima;
 	private int precisaoAtual;
