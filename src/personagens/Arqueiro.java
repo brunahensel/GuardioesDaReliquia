@@ -12,7 +12,7 @@ import excecoes.PersonagemInvalidoException;
  */
 public class Arqueiro extends Personagem {
 
-	private static final int ENERGIA_HABILIDADE = 5;
+	private static final int ENERGIA_HABILIDADE = 10;
 
 	private int precisaoMaxima;
 	private int precisaoAtual;
@@ -112,7 +112,7 @@ public class Arqueiro extends Personagem {
 
 	
 	/**
-	 * Gasta 5 de precisão e calcula o dano especial.
+	 * Gasta 10 de precisão e calcula o dano especial.
 	 *
 	 * @return dano de 1,8x o ataque base
 	 * @throws AcaoInvalidaException se estiver derrotado ou sem precisão
@@ -134,4 +134,28 @@ public class Arqueiro extends Personagem {
 		return (int) (getAtaqueBase() * 1.8);
 	}
 
+	@Override
+	public String getNomeRecurso() {
+		return "Precisão";
+	}
+
+	@Override
+	public int getRecursoAtual() {
+		return getPrecisaoAtual();
+	}
+
+	@Override
+	public int getRecursoMaximo() {
+		return getPrecisaoMaxima();
+	}
+
+	@Override
+	public void setRecursoAtual(int valor) throws PersonagemInvalidoException {
+		setPrecisaoAtual(valor);
+	}
+
+	@Override
+	public String getDescricaoHabilidade() {
+		return "gasta " + ENERGIA_HABILIDADE + " de precisão e causa 1,8x o ataque base.";
+	}
 }

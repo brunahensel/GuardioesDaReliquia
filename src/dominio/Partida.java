@@ -27,6 +27,8 @@ public class Partida {
 	private final List<Inimigo> inimigos;
 
 	private int indiceInimigoAtual;
+	private int turnos;
+	private boolean intervalo;
 	private int pontuacao;
 	private Combate combate;
 	private boolean rankingRegistrado;
@@ -81,31 +83,7 @@ public class Partida {
 		return inventario;
 	}
 
-	/**
-	 * Informa o inimigo atual.
-	 *
-	 * @return o inimigo, ou null se não houver combate
-	 */
-	public Inimigo getInimigoAtual() {
-		if (combate == null) {
-			return null;
-		}
 
-		return combate.getInimigo();
-	}
-
-	/**
-	 * Informa o combate atual.
-	 *
-	 * @return o combate atual
-	 * @throws AcaoInvalidaException se a partida já terminou
-	 */
-	public Combate getCombate() throws AcaoInvalidaException {
-		if (combate == null) {
-			throw new AcaoInvalidaException("A partida já terminou.");
-		}
-		return combate;
-	}
 
 	/**
 	 * Informa a pontuação.
@@ -127,46 +105,9 @@ public class Partida {
 
 	// Verifica o índice do inimigo
 
-	/**
-	 * Restaura o progresso de uma partida salva.
-	 *
-	 * @param indiceInimigo inimigos já derrotados
-	 * @param pontuacao pontos acumulados
-	 * @throws IllegalArgumentException se o índice ou a pontuação forem inválidos
-	 */
-	public void restaurarAndamento(int indiceInimigo, int pontuacao) {
-		if (indiceInimigo < 0 || indiceInimigo > inimigos.size()) {
-			throw new IllegalArgumentException("Índice de inimigo inválido.");
-		}
-		// impede que a partida seja carregada com pontuação negativa
-
-		if (pontuacao < 0) {
-			throw new IllegalArgumentException("A pontuação não pode ser negativa.");
-		}
-
-		// atualiza o inimigo atual e a pontuação com os valores que vieram do arquivo
-		// salvo
-		this.indiceInimigoAtual = indiceInimigo;
-		this.pontuacao = pontuacao;
-
-		// recria o combate
-		if (indiceInimigoAtual < inimigos.size() && !jogador.estaDerrotado()) {
-			combate = new Combate(jogador, inimigos.get(indiceInimigoAtual), inventario);
-		} else {
-			combate = null;
-		}
-	}
 
 	// Verifica estado da partida
 
-	/**
-	 * Verifica se a partida acabou.
-	 *
-	 * @return true após vitória ou derrota
-	 */
-	public boolean partidaFinalizada() {
-		return jogador.estaDerrotado() || indiceInimigoAtual >= inimigos.size();
-	}
 
 	/**
 	 * Verifica se o jogador venceu.
@@ -191,33 +132,144 @@ public class Partida {
 	}
 
 	// Registra o resultado do ranking
-	/**
-	 * Grava o resultado uma única vez, com a partida encerrada.
-	 *
-	 * @throws PersistenciaException se a gravação falhar
-	 */
-	public void registrarRanking() throws PersistenciaException {
-
-		if (!partidaFinalizada() || rankingRegistrado) {
-			return;
-		}
-
-		GerenciadorRanking gerenciadorRanking = new GerenciadorRanking();
-
-		gerenciadorRanking.registrarPontuacao(jogador.getNome(), jogador.getClass().getSimpleName(), pontuacao);
-
-		rankingRegistrado = true;
-	}
 
 	// Verifica se o combate terminou
 
 	/**
-	 * Soma os pontos e avança para o próximo inimigo quando o atual cai.
+	 * Informa o inimigo que está sendo enfrentado.
+	 *
+	 * @return o inimigo, ou null no intervalo e após o fim da partida
+	 */
+	public Inimigo getInimigoAtual() {
+		return combate == null ? null : combate.getInimigo();
+	}
+
+	/**
+	 * Informa o combate atual.
+	 *
+	 * @return o combate em andamento
+	 * @throws AcaoInvalidaException no intervalo entre encontros ou após o fim
+	 */
+	public Combate getCombate() throws AcaoInvalidaException {
+		if (combate == null) {
+			throw new AcaoInvalidaException(partidaFinalizada()
+					? "A partida já terminou."
+					: "Avance para o próximo encontro antes de agir.");
+		}
+		return combate;
+	}
+
+	/**
+	 * Informa o inimigo do encontro atual, mesmo que já derrotado.
+	 *
+	 * @return inimigo do encontro atual
+	 */
+	public Inimigo getUltimoInimigo() {
+		return inimigos.get(getEncontro() - 1);
+	}
+
+	/**
+	 * Informa quantos turnos foram concluídos.
+	 *
+	 * @return turnos concluídos
+	 */
+	public int getTurnos() {
+		return turnos;
+	}
+
+	/**
+	 * Informa o número do encontro atual.
+	 *
+	 * @return de 1 a 3
+	 */
+	public int getEncontro() {
+		int encontro = intervalo ? indiceInimigoAtual : indiceInimigoAtual + 1;
+		return Math.min(encontro, inimigos.size());
+	}
+
+	/**
+	 * Verifica se o jogador está entre dois encontros.
+	 *
+	 * @return true enquanto o próximo encontro não for iniciado
+	 */
+	public boolean emIntervalo() {
+		return intervalo;
+	}
+
+	/**
+	 * Ataca o inimigo e conclui o turno.
+	 *
+	 * @return texto do turno
+	 * @throws AcaoInvalidaException se a ação não for permitida
+	 */
+	public String atacar() throws AcaoInvalidaException {
+		return concluirTurno(getCombate().atacar());
+	}
+
+	/**
+	 * Defende e conclui o turno.
+	 *
+	 * @return texto do turno
+	 * @throws AcaoInvalidaException se a ação não for permitida
+	 */
+	public String defender() throws AcaoInvalidaException {
+		return concluirTurno(getCombate().defender());
+	}
+
+	/**
+	 * Usa a habilidade especial e conclui o turno.
+	 *
+	 * @return texto do turno
+	 * @throws AcaoInvalidaException se faltar recurso ou a ação não for permitida
+	 */
+	public String usarHabilidade() throws AcaoInvalidaException {
+		return concluirTurno(getCombate().usarHabilidade());
+	}
+
+	/**
+	 * Usa uma poção. Em combate, consome o turno; no intervalo, não há ataque
+	 * do inimigo nem contagem de turno.
+	 *
+	 * @return texto do que aconteceu
+	 * @throws AcaoInvalidaException se não houver poção ou a partida terminou
+	 */
+	public String usarPocao() throws AcaoInvalidaException {
+		if (intervalo) {
+			int vidaAntes = jogador.getVidaAtual();
+			Item pocao = inventario.usarPocao(jogador);
+			return jogador.getNome() + " usou " + pocao.getNome() + " e recuperou "
+					+ (jogador.getVidaAtual() - vidaAntes) + " de vida.\n";
+		}
+		return concluirTurno(getCombate().usarPocao());
+	}
+
+	private String concluirTurno(String log) {
+		turnos++;
+		return log + verificarFimCombate();
+	}
+
+	/**
+	 * Inicia o próximo encontro, encerrando o intervalo.
+	 *
+	 * @return texto com o nome do próximo inimigo
+	 * @throws AcaoInvalidaException se não estiver no intervalo
+	 */
+	public String avancarEncontro() throws AcaoInvalidaException {
+		if (!intervalo) {
+			throw new AcaoInvalidaException("Não há encontro para avançar agora.");
+		}
+		intervalo = false;
+		combate = new Combate(jogador, inimigos.get(indiceInimigoAtual), inventario);
+		return "Encontro " + getEncontro() + ": " + combate.getInimigo().getNome() + "\n";
+	}
+
+	/**
+	 * Verifica se o combate terminou. Se o inimigo caiu, soma os pontos e abre o
+	 * intervalo; no último encontro, soma o bônus de vida.
 	 *
 	 * @return texto do que aconteceu, vazio se o combate continua
 	 */
 	public String verificarFimCombate() {
-
 		if (jogador.estaDerrotado()) {
 			combate = null;
 			return "Você foi derrotado! Fim de partida.\n";
@@ -228,28 +280,73 @@ public class Partida {
 		}
 
 		pontuacao += calcularPontosInimigo(indiceInimigoAtual);
-
 		String log = combate.getInimigo().getNome() + " foi derrotado!\n";
-
 		indiceInimigoAtual++;
+		combate = null;
 
 		if (indiceInimigoAtual < inimigos.size()) {
-
-			combate = new Combate(jogador, inimigos.get(indiceInimigoAtual), inventario);
-
-			log += "Próximo inimigo: " + combate.getInimigo().getNome() + "\n";
-
+			intervalo = true;
+			log += "Use poções se quiser e avance para o próximo encontro.\n";
 		} else {
-
 			pontuacao += (jogador.getVidaAtual() / 10) * 10;
-
-			combate = null;
-
 			log += "Parabéns! Você venceu todos os inimigos!\n";
 		}
-
 		return log;
-
 	}
 
+	/**
+	 * Restaura o progresso de uma partida salva.
+	 *
+	 * @param derrotados inimigos já derrotados, de zero a dois
+	 * @param pontuacao pontos acumulados
+	 * @param turnos turnos concluídos
+	 * @param intervalo se o jogador estava entre dois encontros
+	 * @throws IllegalArgumentException se os valores forem incompatíveis
+	 */
+	public void restaurarAndamento(int derrotados, int pontuacao, int turnos, boolean intervalo) {
+		if (derrotados < 0 || derrotados >= inimigos.size()) {
+			throw new IllegalArgumentException("Quantidade de inimigos derrotados inválida.");
+		}
+		int esperado = 0;
+		for (int i = 0; i < derrotados; i++) {
+			esperado += calcularPontosInimigo(i);
+		}
+		if (pontuacao != esperado) {
+			throw new IllegalArgumentException("A pontuação não corresponde ao progresso.");
+		}
+		if (turnos < 0 || (intervalo && derrotados == 0)) {
+			throw new IllegalArgumentException("Turno ou intervalo inválido.");
+		}
+
+		this.indiceInimigoAtual = derrotados;
+		this.pontuacao = pontuacao;
+		this.turnos = turnos;
+		this.intervalo = intervalo;
+		this.combate = intervalo ? null
+				: new Combate(jogador, inimigos.get(derrotados), inventario);
+	}
+
+	/**
+	 * Verifica se a partida acabou.
+	 *
+	 * @return true após vitória ou derrota
+	 */
+	public boolean partidaFinalizada() {
+		return jogador.estaDerrotado() || indiceInimigoAtual >= inimigos.size();
+	}
+
+	/**
+	 * Grava o resultado no ranking uma única vez, com a partida encerrada.
+	 *
+	 * @param ranking onde gravar
+	 * @throws PersistenciaException se a gravação falhar
+	 */
+	public void registrarRanking(GerenciadorRanking ranking) throws PersistenciaException {
+		if (!partidaFinalizada() || rankingRegistrado) {
+			return;
+		}
+		ranking.registrarPontuacao(jogador.getNome(), jogador.getClass().getSimpleName(),
+				pontuacao, partidaVencida() ? "Vitória" : "Derrota", turnos);
+		rankingRegistrado = true;
+	}
 }

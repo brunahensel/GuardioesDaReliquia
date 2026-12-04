@@ -26,3 +26,7 @@ replay_pid*
 
 # o jar de entrega deve ser versionado
 !GuardioesDaReliquia.jar
+
+# configuração local de cada computador
+config.txt
+*.tmp

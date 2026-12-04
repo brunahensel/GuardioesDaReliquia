@@ -127,21 +127,11 @@ public class TelaPersonagem extends JFrame {
 			texto += "Vida: " + p.getVidaMaxima() + "\n";
 			texto += "Ataque: " + p.getAtaqueBase() + "\n";
 			texto += "Defesa: " + p.getDefesa() + "\n\n";
-			texto += "Habilidade especial: " + descricaoHabilidade(classe);
+			texto += "Habilidade especial: " + p.getDescricaoHabilidade();
 
 			areaDescricao.setText(texto);
 		} catch (PersonagemInvalidoException e) {
 			areaDescricao.setText("Erro ao carregar a classe: " + e.getMessage());
-		}
-	}
-
-	private String descricaoHabilidade(String classe) {
-		if (classe.equals("Guerreiro")) {
-			return "gasta 5 de energia e causa 1,5x o ataque base.";
-		} else if (classe.equals("Mago")) {
-			return "gasta 5 de mana e causa 2x o ataque base.";
-		} else {
-			return "gasta 5 de precisão e causa 1,8x o ataque base.";
 		}
 	}
 
@@ -161,8 +151,6 @@ public class TelaPersonagem extends JFrame {
 			
 			new TelaCombate(partida).setVisible(true);
 			dispose();
-			JOptionPane.showMessageDialog(this,
-					"Partida criada para " + partida.getJogador().getNome() + "! Vamos ao combate.");
 
 		} catch (PersonagemInvalidoException e) {
 			JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);

@@ -7,8 +7,6 @@ import excecoes.InimigoInvalidoException;
  */
 public class Malakar extends Inimigo {
 	
-	private int defesaMax;
-	private int defesaAtual;
 	private boolean especialUsado;
 
 	/**
@@ -17,30 +15,12 @@ public class Malakar extends Inimigo {
 	 * @throws InimigoInvalidoException se algum atributo for inválido
 	 */
 	public Malakar() throws InimigoInvalidoException {
-		super(140, 20, 14, "Explosão Arcana", 140, "Malakar");
-		this.setDefesaMax(18);
-		this.setDefesaAtual(0);
+		super(120, 18, 10, "Explosão Arcana", 120, "Malakar");
 		this.especialUsado = false;
 	}
 
 	//gets
-	/**
-	 * Informa o máximo de defesa extra.
-	 *
-	 * @return defesa máxima
-	 */
-	public int getDefesaMax() {
-		return defesaMax;
-	}
 
-	/**
-	 * Informa o valor atual de defesa extra.
-	 *
-	 * @return defesa extra atual
-	 */
-	public int getDefesaAtual() {
-		return defesaAtual;
-	}
 	
 	// Retorna se o Malakar já utilizou sua habilidade especial 
 	
@@ -49,6 +29,7 @@ public class Malakar extends Inimigo {
 	 *
 	 * @return true se já usou
 	 */
+	@Override
 	public boolean isEspecialUsado() {
 	    return especialUsado;
 	}
@@ -66,34 +47,7 @@ public class Malakar extends Inimigo {
 	}
 	
 	//sets
-	/**
-	 * Altera o máximo de defesa extra.
-	 *
-	 * @param defesaMax novo máximo, maior que zero
-	 * @throws InimigoInvalidoException se o valor for inválido
-	 */
-	public void setDefesaMax(int defesaMax) throws InimigoInvalidoException {
-		if (defesaMax <= 0) {
-			throw new InimigoInvalidoException("A defesa máxima deve ser maior que zero.");
-		}
-		this.defesaMax = defesaMax;
-		if (defesaAtual > defesaMax) {
-			defesaAtual = defesaMax;
-		}
-	}
 
-	/**
-	 * Altera o valor atual de defesa extra.
-	 *
-	 * @param defesaAtual valor entre zero e o máximo
-	 * @throws InimigoInvalidoException se o valor for inválido
-	 */
-	public void setDefesaAtual(int defesaAtual) throws InimigoInvalidoException {
-		if (defesaAtual < 0 || defesaAtual > defesaMax) {
-			throw new InimigoInvalidoException("A defesa atual deve estar entre 0 e a defesa máxima.");
-		}
-		this.defesaAtual = defesaAtual;
-	}
 
 	/**
 	 * Calcula o dano da Explosão Arcana.
@@ -106,15 +60,6 @@ public class Malakar extends Inimigo {
 		return calcularDanoEspecial(defesaAdversario);
 	}
 
-	/**
-	 * Descreve o Malakar.
-	 *
-	 * @return atributos e defesa atual
-	 */
-	@Override
-	public String toString() {
-		return super.toString() + " | Defesa atual: " + defesaAtual + "/" + defesaMax;
-	}
 	
 	/**
 	 * Autoriza o especial uma vez e já o marca como usado.
@@ -128,5 +73,13 @@ public class Malakar extends Inimigo {
 	        return true;
 	    }
 	    return false;
+	}
+
+	@Override
+	public void restaurarEstado(int carga, boolean especialUsado) throws InimigoInvalidoException {
+		if (carga != 0) {
+			throw new InimigoInvalidoException("O Malakar não acumula carga.");
+		}
+		setEspecialUsado(especialUsado);
 	}
 }

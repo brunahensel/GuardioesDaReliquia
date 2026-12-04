@@ -237,5 +237,35 @@ public abstract class Inimigo {
 	 */
 	public void aposAcao(boolean usouEspecial) {
 	}
- 
+
+	/**
+	 * Informa a carga acumulada para o especial.
+	 *
+	 * @return carga atual; zero para inimigos que não acumulam
+	 */
+	public int getCarga() {
+		return 0;
+	}
+
+	/**
+	 * Informa se o especial de uso único já foi gasto.
+	 *
+	 * @return true se já foi usado
+	 */
+	public boolean isEspecialUsado() {
+		return false;
+	}
+
+	/**
+	 * Restaura o estado interno de uma partida salva.
+	 *
+	 * @param carga carga acumulada
+	 * @param especialUsado se o especial de uso único já foi gasto
+	 * @throws InimigoInvalidoException se o estado não for possível para este inimigo
+	 */
+	public void restaurarEstado(int carga, boolean especialUsado) throws InimigoInvalidoException {
+		if (carga != 0 || especialUsado) {
+			throw new InimigoInvalidoException("Estado inválido para " + nome + ".");
+		}
+	}
 }

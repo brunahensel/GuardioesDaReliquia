@@ -16,7 +16,7 @@ public class ODestruidor extends Inimigo {
 	 * @throws InimigoInvalidoException se algum atributo for inválido
 	 */
 	public ODestruidor() throws InimigoInvalidoException {
-		super(120, 14, 12, "Escudo das Trevas", 120, "O Destruidor");
+		super(140, 20, 11, "Escudo das Trevas", 140, "O Destruidor");
 		this.forcaMax = 10;
 		this.forcaAtual = 0;
 	}
@@ -131,5 +131,18 @@ public class ODestruidor extends Inimigo {
 	@Override
 	public void aposAcao(boolean usouEspecial) {
 	    ganharForca(3);
+	}
+
+	@Override
+	public int getCarga() {
+		return forcaAtual;
+	}
+
+	@Override
+	public void restaurarEstado(int carga, boolean especialUsado) throws InimigoInvalidoException {
+		if (especialUsado) {
+			throw new InimigoInvalidoException("Este inimigo não tem especial de uso único.");
+		}
+		setForcaAtual(carga);
 	}
 }

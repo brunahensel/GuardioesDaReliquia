@@ -11,7 +11,7 @@ import excecoes.PersonagemInvalidoException;
  */
 public class Guerreiro extends Personagem {
 
-	private static final int ENERGIA_HABILIDADE = 5;
+	private static final int ENERGIA_HABILIDADE = 10;
 	private int energiaMaxima;
 	private int energiaAtual;
 
@@ -104,7 +104,7 @@ public class Guerreiro extends Personagem {
 	}
 
 	/**
-	 * Gasta 5 de energia e calcula o dano especial.
+	 * Gasta 10 de energia e calcula o dano especial.
 	 *
 	 * @return dano de 1,5x o ataque base
 	 * @throws AcaoInvalidaException se estiver derrotado ou sem energia
@@ -124,5 +124,29 @@ public class Guerreiro extends Personagem {
 
 		return (int) (getAtaqueBase() * 1.5);
 	}
-}
 
+	@Override
+	public String getNomeRecurso() {
+		return "Energia";
+	}
+
+	@Override
+	public int getRecursoAtual() {
+		return getEnergiaAtual();
+	}
+
+	@Override
+	public int getRecursoMaximo() {
+		return getEnergiaMaxima();
+	}
+
+	@Override
+	public void setRecursoAtual(int valor) throws PersonagemInvalidoException {
+		setEnergiaAtual(valor);
+	}
+
+	@Override
+	public String getDescricaoHabilidade() {
+		return "gasta " + ENERGIA_HABILIDADE + " de energia e causa 1,5x o ataque base.";
+	}
+}

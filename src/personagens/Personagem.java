@@ -304,7 +304,39 @@ public abstract class Personagem {
      */
     public abstract int habilidadeEspecial() throws AcaoInvalidaException;
 
+    /**
+     * Informa o nome do recurso gasto pela habilidade.
+     *
+     * @return nome do recurso
+     */
+    public abstract String getNomeRecurso();
 
+    /**
+     * Informa o recurso disponível.
+     *
+     * @return valor atual do recurso
+     */
+    public abstract int getRecursoAtual();
+
+    /**
+     * Informa o limite do recurso.
+     *
+     * @return valor máximo do recurso
+     */
+    public abstract int getRecursoMaximo();
+
+    /**
+     * Restaura o recurso, por exemplo ao carregar uma partida.
+     *
+     * @param valor valor entre zero e o máximo
+     * @throws PersonagemInvalidoException se o valor for inválido
+     */
+    public abstract void setRecursoAtual(int valor) throws PersonagemInvalidoException;
+
+    /**
+     * Descreve a habilidade especial da classe.
+     *
+     * @return texto com custo e efeito
+     */
+    public abstract String getDescricaoHabilidade();
 }
-
-

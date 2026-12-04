@@ -86,9 +86,9 @@ class CasosObrigatoriosTest {
 		Guerreiro guerreiro = new Guerreiro("A");
 		Mago mago = new Mago("B");
 		Arqueiro arqueiro = new Arqueiro("C");
-		guerreiro.setEnergiaAtual(7);
-		mago.setManaAtual(7);
-		arqueiro.setPrecisaoAtual(7);
+		guerreiro.setEnergiaAtual(10);
+		mago.setManaAtual(10);
+		arqueiro.setPrecisaoAtual(10);
 
 		Personagem[] personagens = { guerreiro, mago, arqueiro };
 		int[] danos = { 27, 50, 39 };
@@ -96,20 +96,20 @@ class CasosObrigatoriosTest {
 			assertEquals(danos[i], personagens[i].habilidadeEspecial());
 			assertFalse(personagens[i].podeUsarHabilidade());
 		}
-		assertEquals(2, guerreiro.getEnergiaAtual());
-		assertEquals(2, mago.getManaAtual());
-		assertEquals(2, arqueiro.getPrecisaoAtual());
+		assertEquals(0, guerreiro.getEnergiaAtual());
+		assertEquals(0, mago.getManaAtual());
+		assertEquals(0, arqueiro.getPrecisaoAtual());
 	}
 
 	@Test
 	void caso05SalvarECarregarPreservaEstadoCompleto() throws Exception {
 		Partida partida = new Partida(new Mago("João"));
 		for (int i = 0; i < 4; i++) {
-			partida.getCombate().atacar();
-			partida.verificarFimCombate();
+			partida.atacar();
 		}
-		partida.getCombate().usarPocao();
-		partida.getCombate().atacar();
+		partida.avancarEncontro();
+		partida.usarPocao();
+		partida.atacar();
 
 		File arquivo = pasta.resolve("partida.txt").toFile();
 		gerenciador.salvarPartida(partida, arquivo);
@@ -130,9 +130,10 @@ class CasosObrigatoriosTest {
 		List<String> antes = estado(partida);
 
 		assertThrows(AcaoInvalidaException.class,
-				() -> partida.getCombate().usarHabilidade());
+				() -> partida.usarHabilidade());
 
 		assertEquals(antes, estado(partida));
+		assertEquals(0, partida.getTurnos());
 	}
 
 	@Test
@@ -143,7 +144,7 @@ class CasosObrigatoriosTest {
 		List<String> antes = estado(partida);
 
 		assertThrows(AcaoInvalidaException.class,
-				() -> partida.getCombate().usarPocao());
+				() -> partida.usarPocao());
 
 		assertEquals(antes, estado(partida));
 	}
@@ -159,28 +160,30 @@ class CasosObrigatoriosTest {
 		Files.write(ruim.toPath(), antes.subList(0, 4));
 		assertThrows(PersistenciaException.class, () -> gerenciador.carregarPartida(ruim));
 
-		// número trocado por texto, vida acima do máximo e inimigo trocado
-		int inimigo = antes.indexOf("Gruk");
-		recusa(ruim, antes, 2, "abc");
-		recusa(ruim, antes, 2, "500");
-		recusa(ruim, antes, inimigo, "Malakar");
+		// valores inválidos ou incoerentes em um arquivo completo
+		recusa(ruim, antes, "vida", "abc");
+		recusa(ruim, antes, "vida", "500");
+		recusa(ruim, antes, "vida", "0");
+		recusa(ruim, antes, "ataque", "999");
+		recusa(ruim, antes, "pontuacao", "5000");
+		recusa(ruim, antes, "inimigo", "Malakar");
+		recusa(ruim, antes, "inimigoVida", "0");
+		recusa(ruim, antes, "intervalo", "talvez");
 
-		// estados impossíveis em uma partida em andamento
-		recusa(ruim, antes, inimigo + 1, "0");  // inimigo atual sem vida
-		recusa(ruim, antes, 2, "0");            // jogador sem vida
-
-		List<String> semInimigo = new ArrayList<String>(antes.subList(0, inimigo));
-		semInimigo.add("Nenhum");
-		Files.write(ruim.toPath(), semInimigo);
+		// versão desconhecida
+		List<String> outraVersao = new ArrayList<String>(antes);
+		outraVersao.set(0, "GUARDIOES_PARTIDA;99");
+		Files.write(ruim.toPath(), outraVersao);
 		assertThrows(PersistenciaException.class, () -> gerenciador.carregarPartida(ruim));
 
 		assertEquals(antes, estado(atual));
 	}
 
-	private void recusa(File arquivo, List<String> base, int linha, String valor)
+	/** Troca o valor de uma chave e confere se o arquivo é recusado. */
+	private void recusa(File arquivo, List<String> base, String chave, String valor)
 			throws Exception {
 		List<String> alterado = new ArrayList<String>(base);
-		alterado.set(linha, valor);
+		alterado.replaceAll(l -> l.startsWith(chave + "=") ? chave + "=" + valor : l);
 		Files.write(arquivo.toPath(), alterado);
 		assertThrows(PersistenciaException.class,
 				() -> gerenciador.carregarPartida(arquivo));
@@ -193,18 +196,29 @@ class CasosObrigatoriosTest {
 			Inimigo inimigo = vitoria.getInimigoAtual();
 			inimigo.receberDano(999);
 			vitoria.verificarFimCombate();
+			if (vitoria.emIntervalo()) {
+				vitoria.avancarEncontro();
+			}
 		}
 		Partida derrota = new Partida(new Mago("Caio"));
 		derrota.getJogador().receberDano(999);
 		derrota.verificarFimCombate();
 
 		for (Partida partida : new Partida[] { vitoria, derrota }) {
-			List<String> antes = estado(partida);
-			assertThrows(AcaoInvalidaException.class, () -> partida.getCombate().atacar());
-			assertThrows(AcaoInvalidaException.class, () -> partida.getCombate().defender());
-			assertThrows(AcaoInvalidaException.class, () -> partida.getCombate().usarHabilidade());
-			assertThrows(AcaoInvalidaException.class, () -> partida.getCombate().usarPocao());
-			assertEquals(antes, estado(partida));
+			int vida = partida.getJogador().getVidaAtual();
+			int pontos = partida.getPontuacao();
+			int pocoes = partida.getInventario().quantidadeItens();
+
+			assertThrows(AcaoInvalidaException.class, partida::atacar);
+			assertThrows(AcaoInvalidaException.class, partida::defender);
+			assertThrows(AcaoInvalidaException.class, partida::usarHabilidade);
+			assertThrows(AcaoInvalidaException.class, partida::usarPocao);
+			assertThrows(AcaoInvalidaException.class, partida::avancarEncontro);
+
+			assertTrue(partida.partidaFinalizada());
+			assertEquals(vida, partida.getJogador().getVidaAtual());
+			assertEquals(pontos, partida.getPontuacao());
+			assertEquals(pocoes, partida.getInventario().quantidadeItens());
 		}
 		assertTrue(vitoria.partidaVencida());
 		assertFalse(derrota.partidaVencida());

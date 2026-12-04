@@ -133,4 +133,17 @@ public class Gruk extends Inimigo {
 	public String toString() {
 		return super.toString() + " | Força: " + forcaAtual + "/" + forcaMax;
 	}
+
+	@Override
+	public int getCarga() {
+		return forcaAtual;
+	}
+
+	@Override
+	public void restaurarEstado(int carga, boolean especialUsado) throws InimigoInvalidoException {
+		if (especialUsado) {
+			throw new InimigoInvalidoException("Este inimigo não tem especial de uso único.");
+		}
+		setForcaAtual(carga);
+	}
 }

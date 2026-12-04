@@ -54,9 +54,9 @@ class PersonagemTest {
 		Guerreiro g = new Guerreiro("A");
 		Mago m = new Mago("B");
 		Arqueiro a = new Arqueiro("C");
-		g.setEnergiaAtual(5);
-		m.setManaAtual(5);
-		a.setPrecisaoAtual(5);
+		g.setEnergiaAtual(10);
+		m.setManaAtual(10);
+		a.setPrecisaoAtual(10);
 		assertEquals(27, g.habilidadeEspecial());
 		assertEquals(50, m.habilidadeEspecial());
 		assertEquals(39, a.habilidadeEspecial());

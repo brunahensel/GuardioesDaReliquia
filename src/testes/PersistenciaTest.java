@@ -17,6 +17,7 @@ import excecoes.PersistenciaException;
 import inimigos.Gruk;
 import inimigos.Malakar;
 import inimigos.ODestruidor;
+import persistencia.Configuracao;
 import persistencia.GerenciadorPartida;
 import persistencia.GerenciadorRanking;
 import personagens.Arqueiro;
@@ -66,6 +67,7 @@ class PersistenciaTest {
 		mago.setManaAtual(8);
 		partida.getInimigoAtual().receberDano(999);
 		partida.verificarFimCombate();
+		partida.avancarEncontro();
 		partida.getInimigoAtual().receberDano(80);
 		((Malakar) partida.getInimigoAtual()).setEspecialUsado(true);
 
@@ -74,7 +76,7 @@ class PersistenciaTest {
 		assertEquals(8, ((Mago) lida.getJogador()).getManaAtual());
 		assertEquals(100, lida.getPontuacao());
 		assertEquals(1, lida.getInimigosDerrotados());
-		assertEquals(60, lida.getInimigoAtual().getVidaAtual());
+		assertEquals(40, lida.getInimigoAtual().getVidaAtual());
 		assertTrue(((Malakar) lida.getInimigoAtual()).isEspecialUsado());
 	}
 
@@ -86,6 +88,7 @@ class PersistenciaTest {
 		for (int i = 0; i < 2; i++) {
 			partida.getInimigoAtual().receberDano(999);
 			partida.verificarFimCombate();
+			partida.avancarEncontro();
 		}
 		((ODestruidor) partida.getInimigoAtual()).setForcaAtual(9);
 
@@ -105,17 +108,44 @@ class PersistenciaTest {
 	}
 
 	@Test
-	void rankingGravaOrdenaEIgnoraLinhasRuins() throws Exception {
+	void rankingOrdenaPorPontosTurnosENome() throws Exception {
 		File arquivo = pasta.resolve("ranking.txt").toFile();
-		Files.writeString(arquivo.toPath(), "\nlinha quebrada\n");
 		GerenciadorRanking ranking = new GerenciadorRanking(arquivo);
-		ranking.registrarPontuacao("Ana", "Mago", 100);
-		ranking.registrarPontuacao("Bia", "Guerreiro", 550);
-		ranking.registrarPontuacao("Caio", "Arqueiro", 250);
+		ranking.registrarPontuacao("Ana", "Mago", 100, "Derrota", 9);
+		ranking.registrarPontuacao("Duda", "Mago", 500, "Vitória", 30);
+		ranking.registrarPontuacao("Caio", "Arqueiro", 500, "Vitória", 25);
+		ranking.registrarPontuacao("Bia", "Guerreiro", 500, "Vitória", 30);
 
-		assertEquals(List.of("Bia;Guerreiro;550", "Caio;Arqueiro;250", "Ana;Mago;100"),
-				ranking.consultarRanking());
+		// um novo gerenciador simula fechar e reabrir o jogo
+		assertEquals(List.of("Caio;Arqueiro;500;Vitória;25", "Bia;Guerreiro;500;Vitória;30",
+				"Duda;Mago;500;Vitória;30", "Ana;Mago;100;Derrota;9"),
+				new GerenciadorRanking(arquivo).consultarRanking());
 		assertThrows(PersistenciaException.class,
-				() -> ranking.registrarPontuacao("A;B", "Mago", 1));
+				() -> ranking.registrarPontuacao("A;B", "Mago", 1, "Derrota", 1));
+	}
+
+	@Test
+	void caminhoComEspacosEAcentosComIntervalo() throws Exception {
+		Partida partida = new Partida(new Mago("Bia"));
+		partida.getInimigoAtual().receberDano(999);
+		partida.verificarFimCombate();
+		File arquivo = pasta.resolve("Pasta de Dados ção").resolve("minha partida é.txt").toFile();
+
+		gerenciador.salvarPartida(partida, arquivo);
+		Partida lida = gerenciador.carregarPartida(arquivo);
+
+		assertTrue(lida.emIntervalo());
+		assertEquals(1, lida.getInimigosDerrotados());
+		assertEquals(100, lida.getPontuacao());
+		assertEquals(1, arquivo.getParentFile().list().length); // sem temporários
+	}
+
+	@Test
+	void pastaDeDadosEscolhidaPermaneceAposReabrir() throws Exception {
+		File config = pasta.resolve("config.txt").toFile();
+		File escolhida = pasta.resolve("meus dados").toFile();
+		new Configuracao(config).setPastaDados(escolhida);
+
+		assertEquals(escolhida.getAbsoluteFile(), new Configuracao(config).getPastaDados());
 	}
 }

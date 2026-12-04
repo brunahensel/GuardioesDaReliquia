@@ -1,102 +1,100 @@
-
 package persistencia;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import excecoes.PersistenciaException;
 
 /**
- * Grava e consulta o ranking no formato nome;classe;pontos.
+ * Grava e consulta o ranking.
+ * <p>
+ * Formato: a primeira linha é {@code GUARDIOES_RANKING;1}; cada linha seguinte é
+ * {@code nome;classe;pontos;resultado;turnos}.
+ * <p>
+ * Ordem: maior pontuação; no empate, menos turnos; persistindo, ordem alfabética
+ * do nome.
  */
 public class GerenciadorRanking {
 
-    private File arquivo;
-    private GerenciadorArquivos gerenciadorArquivos;
+	/** Identificação e versão do formato do arquivo. */
+	public static final String CABECALHO = "GUARDIOES_RANKING;1";
 
-    /**
-     * Usa dados/ranking.txt.
-     */
-    public GerenciadorRanking() {
-        this(new File("dados/ranking.txt"));
-    }
+	private final File arquivo;
+	private final GerenciadorArquivos arquivos = new GerenciadorArquivos();
 
-    /**
-     * Usa o arquivo informado.
-     *
-     * @param arquivo arquivo do ranking
-     */
-    public GerenciadorRanking(File arquivo) {
-        this.arquivo = arquivo;
-        gerenciadorArquivos = new GerenciadorArquivos();
-    }
+	/**
+	 * Usa o ranking da pasta de dados configurada.
+	 */
+	public GerenciadorRanking() {
+		this(new Configuracao().getArquivoRanking());
+	}
 
-    // REGISTRAR PONTUACAO
-    /**
-     * Acrescenta um resultado.
-     *
-     * @param nome nome do jogador
-     * @param classe classe do personagem
-     * @param pontuacao pontos
-     * @throws PersistenciaException se os dados forem inválidos ou a gravação falhar
-     */
-    public void registrarPontuacao(String nome, String classe,
-            int pontuacao) throws PersistenciaException {
+	/**
+	 * Usa o arquivo informado.
+	 *
+	 * @param arquivo arquivo do ranking
+	 */
+	public GerenciadorRanking(File arquivo) {
+		this.arquivo = arquivo;
+	}
 
-        if (nome == null || nome.trim().isEmpty()) {
-            throw new PersistenciaException("Nome inválido.");
-        }
+	/**
+	 * Acrescenta um resultado.
+	 *
+	 * @param nome nome do jogador
+	 * @param classe classe do personagem
+	 * @param pontuacao pontos
+	 * @param resultado "Vitória" ou "Derrota"
+	 * @param turnos turnos concluídos
+	 * @throws PersistenciaException se os dados forem inválidos ou a gravação falhar
+	 */
+	public void registrarPontuacao(String nome, String classe, int pontuacao,
+			String resultado, int turnos) throws PersistenciaException {
 
-        if (nome.contains(";") || nome.contains("\n") || nome.contains("\r")) {
-            throw new PersistenciaException(
-                    "O nome não pode conter ';' nem quebra de linha.");
-        }
+		String linha = nome + ";" + classe + ";" + pontuacao + ";" + resultado + ";" + turnos;
 
-        if (classe == null || classe.trim().isEmpty()) {
-            throw new PersistenciaException("Classe inválida.");
-        }
+		if (nome == null || nome.isBlank() || !linhaValida(linha)) {
+			throw new PersistenciaException("Dados inválidos para o ranking.");
+		}
 
-        if (pontuacao < 0) {
-            throw new PersistenciaException("Pontuação inválida.");
-        }
+		List<String> linhas = new ArrayList<String>();
+		linhas.add(CABECALHO);
+		linhas.addAll(consultarRanking());
+		linhas.add(linha);
+		arquivos.gravarArquivo(arquivo, linhas);
+	}
 
-        List<String> linhas = new ArrayList<String>();
+	/**
+	 * Lista os resultados já ordenados.
+	 *
+	 * @return linhas válidas, sem o cabeçalho
+	 * @throws PersistenciaException se a leitura falhar ou o formato for desconhecido
+	 */
+	public List<String> consultarRanking() throws PersistenciaException {
+		if (!arquivos.arquivoExiste(arquivo)) {
+			return new ArrayList<String>();
+		}
 
-        linhas.add(nome + ";" + classe + ";" + pontuacao);
+		List<String> linhas = arquivos.lerArquivo(arquivo);
 
-        gerenciadorArquivos.gravarArquivo(arquivo, linhas, true);
-    }
+		if (linhas.isEmpty() || !CABECALHO.equals(linhas.get(0))) {
+			throw new PersistenciaException("O arquivo de ranking tem formato desconhecido.");
+		}
 
-    // CONSULTA AO RANKING
-    /**
-     * Lista os resultados da maior para a menor pontuação.
-     *
-     * @return linhas válidas ordenadas
-     * @throws PersistenciaException se a leitura falhar
-     */
-    public List<String> consultarRanking()
-            throws PersistenciaException {
+		linhas.remove(0);
+		linhas.removeIf(linha -> !linhaValida(linha));
 
-        if (!gerenciadorArquivos.arquivoExiste(arquivo)) {
-            return new ArrayList<String>();
-        }
+		Comparator<String> porPontos = Comparator.comparingInt(l -> Integer.parseInt(l.split(";")[2]));
+		linhas.sort(porPontos.reversed()
+				.thenComparingInt(l -> Integer.parseInt(l.split(";")[4]))
+				.thenComparing(l -> l.split(";")[0], String.CASE_INSENSITIVE_ORDER));
 
-        List<String> linhas = gerenciadorArquivos.lerArquivo(arquivo);
+		return linhas;
+	}
 
-        // ignora linhas em branco ou fora do formato nome;classe;pontos
-        linhas.removeIf(linha -> !linha.matches("[^;]+;[^;]+;\\d{1,9}"));
-
-        linhas.sort((linha1, linha2) -> {
-            String[] dados1 = linha1.split(";");
-            String[] dados2 = linha2.split(";");
-
-            int pontuacao1 = Integer.parseInt(dados1[2]);
-            int pontuacao2 = Integer.parseInt(dados2[2]);
-
-            return Integer.compare(pontuacao2, pontuacao1);
-        });
-
-        return linhas;
-    }
+	private boolean linhaValida(String linha) {
+		return linha.matches("[^;\\r\\n]+;[^;]+;\\d{1,9};(Vitória|Derrota);\\d{1,9}");
+	}
 }

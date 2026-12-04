@@ -4,8 +4,6 @@ package telas;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.GridLayout;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.io.File;
 
 import javax.swing.JButton;
@@ -17,16 +15,14 @@ import javax.swing.JPanel;
 import javax.swing.JProgressBar;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
-import javax.swing.filechooser.FileNameExtensionFilter;
 
+import dominio.Item;
 import dominio.Partida;
 import excecoes.AcaoInvalidaException;
 import excecoes.PersistenciaException;
 import inimigos.Inimigo;
 import persistencia.GerenciadorPartida;
-import personagens.Arqueiro;
-import personagens.Guerreiro;
-import personagens.Mago;
+import persistencia.GerenciadorRanking;
 import personagens.Personagem;
 
 /**
@@ -62,6 +58,9 @@ public class TelaCombate extends JFrame {
     private JButton btnPocao;
     private JButton btnSalvar;
     private JButton btnMenu;
+    private JButton btnProximo;
+    private JLabel lblInventario;
+    private JLabel lblSituacao;
 
     /**
      * Monta a janela para uma partida em andamento.
@@ -70,11 +69,11 @@ public class TelaCombate extends JFrame {
      */
     public TelaCombate(Partida partida) {
         this.partida = partida;
-        this.inimigoEmTela = partida.getInimigoAtual();
+        this.inimigoEmTela = partida.getUltimoInimigo();
 
         // Configuracoes da janela
         setTitle("Combate");
-        setSize(650, 500);
+        setSize(780, 600);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
@@ -85,9 +84,8 @@ public class TelaCombate extends JFrame {
 
         Personagem jogador = partida.getJogador();
 
-        areaLog.append("Combate iniciado!\n");
-        areaLog.append(jogador.getNome() + " enfrenta "
-                + inimigoEmTela.getNome() + ".\n\n");
+        areaLog.append(jogador.getNome() + " - encontro " + partida.getEncontro()
+                + " contra " + inimigoEmTela.getNome() + ".\n\n");
 
         atualizarTela();
     }
@@ -147,117 +145,78 @@ public class TelaCombate extends JFrame {
         add(scroll, BorderLayout.CENTER);
     }
 
-    // Parte de baixo: botoes
+    // Parte de baixo: inventario e botoes
     private void criarBotoes() {
-        btnAtacar = new JButton("Atacar");
-        btnDefender = new JButton("Defender");
-        btnHabilidade = new JButton("Habilidade");
-        btnPocao = new JButton("Poção");
-        btnSalvar = new JButton("Salvar");
-        btnMenu = new JButton("Menu");
+        btnAtacar = criarBotao("Atacar", () -> agir(partida::atacar));
+        btnDefender = criarBotao("Defender", () -> agir(partida::defender));
+        btnHabilidade = criarBotao("Habilidade", () -> agir(partida::usarHabilidade));
+        btnPocao = criarBotao("Poção", () -> agir(partida::usarPocao));
+        btnProximo = criarBotao("Próximo encontro", () -> agir(partida::avancarEncontro));
+        btnSalvar = criarBotao("Salvar", this::salvarPartida);
+        JButton btnCarregar = criarBotao("Carregar", this::carregarOutra);
+        JButton btnRanking = criarBotao("Ranking", () -> new TelaRanking().setVisible(true));
+        btnMenu = criarBotao("Menu / Nova partida", this::voltarAoMenu);
 
-        btnMenu.setEnabled(false);
+        JPanel painelAcoes = new JPanel(new GridLayout(1, 5, 5, 5));
+        painelAcoes.add(btnAtacar);
+        painelAcoes.add(btnDefender);
+        painelAcoes.add(btnHabilidade);
+        painelAcoes.add(btnPocao);
+        painelAcoes.add(btnProximo);
 
-        JPanel painelBotoes = new JPanel(new GridLayout(1, 6, 5, 5));
-        painelBotoes.add(btnAtacar);
-        painelBotoes.add(btnDefender);
-        painelBotoes.add(btnHabilidade);
-        painelBotoes.add(btnPocao);
-        painelBotoes.add(btnSalvar);
-        painelBotoes.add(btnMenu);
+        JPanel painelJogo = new JPanel(new GridLayout(1, 4, 5, 5));
+        painelJogo.add(btnSalvar);
+        painelJogo.add(btnCarregar);
+        painelJogo.add(btnRanking);
+        painelJogo.add(btnMenu);
 
-        add(painelBotoes, BorderLayout.SOUTH);
+        lblInventario = new JLabel("", JLabel.CENTER);
+        lblSituacao = new JLabel("", JLabel.CENTER);
 
-        btnAtacar.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                atacar();
-            }
-        });
-
-        btnDefender.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                defender();
-            }
-        });
-
-        btnHabilidade.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                usarHabilidade();
-            }
-        });
-
-        btnPocao.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                usarPocao();
-            }
-        });
-
-        btnSalvar.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                salvarPartida();
-            }
-        });
-
-        btnMenu.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                voltarAoMenu();
-            }
-        });
+        JPanel painelBaixo = new JPanel(new GridLayout(4, 1, 5, 5));
+        painelBaixo.add(lblSituacao);
+        painelBaixo.add(lblInventario);
+        painelBaixo.add(painelAcoes);
+        painelBaixo.add(painelJogo);
+        add(painelBaixo, BorderLayout.SOUTH);
     }
 
-    // Acoes do jogador
-    private void atacar() {
+    private JButton criarBotao(String texto, Runnable aoClicar) {
+        JButton botao = new JButton(texto);
+        botao.addActionListener(e -> aoClicar.run());
+        return botao;
+    }
+
+    // Acoes do jogador: cada botao resolve a acao inteira antes de voltar
+    private interface Acao {
+        String executar() throws AcaoInvalidaException;
+    }
+
+    private void agir(Acao acao) {
         try {
-            String log = partida.getCombate().atacar();
-            depoisDaAcao(log);
+            String log = acao.executar();
+            areaLog.append(log + "\n");
+            areaLog.setCaretPosition(areaLog.getDocument().getLength());
         } catch (AcaoInvalidaException e) {
             mostrarAviso(e.getMessage());
+            return;
         }
-    }
 
-    private void defender() {
-        try {
-            String log = partida.getCombate().defender();
-            depoisDaAcao(log);
-        } catch (AcaoInvalidaException e) {
-            mostrarAviso(e.getMessage());
+        if (partida.getInimigoAtual() != null) {
+            inimigoEmTela = partida.getInimigoAtual();
         }
-    }
 
-    private void usarHabilidade() {
-        try {
-            String log = partida.getCombate().usarHabilidade();
-            depoisDaAcao(log);
-        } catch (AcaoInvalidaException e) {
-            mostrarAviso(e.getMessage());
-        }
-    }
+        atualizarTela();
 
-    private void usarPocao() {
-        try {
-            String log = partida.getCombate().usarPocao();
-            depoisDaAcao(log);
-        } catch (AcaoInvalidaException e) {
-            mostrarAviso(e.getMessage());
+        if (partida.partidaFinalizada()) {
+            fimDeJogo();
         }
     }
 
     // Salva a partida no arquivo escolhido pelo jogador
     private void salvarPartida() {
-        File pasta = new File("dados");
-        pasta.mkdirs();
-
-        JFileChooser seletor = new JFileChooser(pasta);
-        seletor.setDialogTitle("Salvar partida");
-        seletor.setFileFilter(new FileNameExtensionFilter(
-                "Partida salva (*.txt)", "txt"));
-        seletor.setSelectedFile(new File(pasta, "partida.txt"));
+        JFileChooser seletor = DialogosArquivo.seletorDePartida("Salvar partida");
+        seletor.setSelectedFile(new File(seletor.getCurrentDirectory(), "partida.txt"));
 
         if (seletor.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
             return;
@@ -289,42 +248,49 @@ public class TelaCombate extends JFrame {
         }
     }
 
+    // A partida atual so e trocada se o arquivo for carregado com sucesso
+    private void carregarOutra() {
+        Partida carregada = DialogosArquivo.carregar(this);
+
+        if (carregada != null) {
+            new TelaCombate(carregada).setVisible(true);
+            dispose();
+        }
+    }
+
     // Mostra avisos
     private void mostrarAviso(String mensagem) {
         JOptionPane.showMessageDialog(this, mensagem,
                 "Aviso", JOptionPane.WARNING_MESSAGE);
     }
 
-    // Executa depois de cada acao
-    private void depoisDaAcao(String logDoCombate) {
-        String logFim = partida.verificarFimCombate();
-
-        areaLog.append(logDoCombate + logFim + "\n");
-        areaLog.setCaretPosition(areaLog.getDocument().getLength());
-
-        if (partida.getInimigoAtual() != null) {
-            inimigoEmTela = partida.getInimigoAtual();
-        }
-
-        atualizarTela();
-
-        if (partida.partidaFinalizada()) {
-            fimDeJogo();
-        }
-    }
-
     // Atualizacao da tela
     private void atualizarTela() {
         Personagem jogador = partida.getJogador();
+        boolean fim = partida.partidaFinalizada();
+        boolean intervalo = partida.emIntervalo();
+        boolean emCombate = !fim && !intervalo;
 
-        lblPontuacao.setText("Pontuação: " + partida.getPontuacao()
-                + " | Inimigos derrotados: "
-                + partida.getInimigosDerrotados());
+        int turno = emCombate ? partida.getTurnos() + 1 : partida.getTurnos();
+
+        lblPontuacao.setText("Encontro " + partida.getEncontro() + " de 3 | Turno "
+                + turno + " | Pontuação: " + partida.getPontuacao());
+
+        if (fim) {
+            lblSituacao.setText((partida.partidaVencida() ? "VITÓRIA!" : "DERROTA!")
+                    + " Turnos: " + partida.getTurnos()
+                    + " | Pontuação final: " + partida.getPontuacao());
+        } else if (intervalo) {
+            lblSituacao.setText("Inimigo derrotado! Use poções ou avance.");
+        } else {
+            lblSituacao.setText("Escolha sua ação.");
+        }
 
         atualizarBarra(barraJogador,
                 jogador.getVidaAtual(), jogador.getVidaMaxima());
 
-        lblRecurso.setText(textoRecurso(jogador));
+        lblRecurso.setText(jogador.getNomeRecurso() + ": "
+                + jogador.getRecursoAtual() + "/" + jogador.getRecursoMaximo());
 
         // Inimigo
         lblNomeInimigo.setText(inimigoEmTela.getNome());
@@ -336,13 +302,18 @@ public class TelaCombate extends JFrame {
                 + " | Defesa: " + inimigoEmTela.getDefesa()
                 + " | " + inimigoEmTela.getEspecialidade());
 
-        // Botoes
-        btnHabilidade.setEnabled(jogador.podeUsarHabilidade());
+        // Botoes seguem o estado da partida
+        btnAtacar.setEnabled(emCombate);
+        btnDefender.setEnabled(emCombate);
+        btnHabilidade.setEnabled(emCombate && jogador.podeUsarHabilidade());
+        btnPocao.setEnabled(!fim && !partida.getInventario().inventarioVazio());
+        btnProximo.setEnabled(intervalo);
+        btnSalvar.setEnabled(!fim);
 
         int pocoes = partida.getInventario().quantidadeItens();
-
         btnPocao.setText("Poção (" + pocoes + ")");
-        btnPocao.setEnabled(!partida.getInventario().inventarioVazio());
+        lblInventario.setText("Inventário: " + pocoes + " x " + Item.nomePocao
+                + " (+" + Item.curaPocao + " de vida)");
     }
 
     private void atualizarBarra(JProgressBar barra, int atual, int maximo) {
@@ -351,53 +322,18 @@ public class TelaCombate extends JFrame {
         barra.setString(atual + " / " + maximo);
     }
 
-    // Identifica o recurso de cada personagem
-    private String textoRecurso(Personagem jogador) {
-        if (jogador instanceof Guerreiro) {
-            Guerreiro g = (Guerreiro) jogador;
-            return "Energia: " + g.getEnergiaAtual()
-                    + "/" + g.getEnergiaMaxima();
-
-        } else if (jogador instanceof Mago) {
-            Mago m = (Mago) jogador;
-            return "Mana: " + m.getManaAtual()
-                    + "/" + m.getManaMaxima();
-
-        } else if (jogador instanceof Arqueiro) {
-            Arqueiro a = (Arqueiro) jogador;
-            return "Precisão: " + a.getPrecisaoAtual()
-                    + "/" + a.getPrecisaoMaxima();
-        }
-
-        return "";
-    }
-
     // Fim de jogo
     private void fimDeJogo() {
-        btnAtacar.setEnabled(false);
-        btnDefender.setEnabled(false);
-        btnHabilidade.setEnabled(false);
-        btnPocao.setEnabled(false);
-        btnSalvar.setEnabled(false);
-        btnMenu.setEnabled(true);
-
-        String mensagem;
-
-        if (partida.partidaVencida()) {
-            mensagem = "VITÓRIA! Você derrotou todos os inimigos.";
-        } else {
-            mensagem = "DERROTA! Você foi derrotado.";
-        }
+        String mensagem = lblSituacao.getText();
 
         try {
-            partida.registrarRanking();
-            mensagem += "\nPontuação registrada no ranking!";
+            partida.registrarRanking(new GerenciadorRanking());
+            mensagem += "\nResultado registrado no ranking.";
         } catch (PersistenciaException e) {
-            mensagem += "\nNão foi possível registrar o ranking: "
-                    + e.getMessage();
+            mensagem += "\nNão foi possível registrar o ranking: " + e.getMessage();
         }
 
-        mensagem += "\nPontuação final: " + partida.getPontuacao();
+        areaLog.append(mensagem + "\n");
 
         JOptionPane.showMessageDialog(this, mensagem,
                 "Fim de jogo", JOptionPane.INFORMATION_MESSAGE);
@@ -405,6 +341,11 @@ public class TelaCombate extends JFrame {
 
     // VOLTAR AO MENU
     private void voltarAoMenu() {
+        if (!partida.partidaFinalizada() && JOptionPane.showConfirmDialog(this,
+                "Sair da partida? O que não foi salvo será perdido.", "Menu",
+                JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+            return;
+        }
         new MenuPrincipal().setVisible(true);
         dispose();
     }

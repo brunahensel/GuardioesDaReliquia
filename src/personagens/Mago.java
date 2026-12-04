@@ -13,7 +13,7 @@ import excecoes.PersonagemInvalidoException;
  */
 public class Mago extends Personagem {
 
-	private static final int MANA_HABILIDADE = 5;
+	private static final int MANA_HABILIDADE = 10;
 
 	private int manaMaxima;
 	private int manaAtual;
@@ -110,7 +110,7 @@ public class Mago extends Personagem {
 
 
 	/**
-	 * Gasta 5 de mana e calcula o dano especial.
+	 * Gasta 10 de mana e calcula o dano especial.
 	 *
 	 * @return dano de 2x o ataque base
 	 * @throws AcaoInvalidaException se estiver derrotado ou sem mana
@@ -133,4 +133,28 @@ public class Mago extends Personagem {
 
 	}
 
+	@Override
+	public String getNomeRecurso() {
+		return "Mana";
+	}
+
+	@Override
+	public int getRecursoAtual() {
+		return getManaAtual();
+	}
+
+	@Override
+	public int getRecursoMaximo() {
+		return getManaMaxima();
+	}
+
+	@Override
+	public void setRecursoAtual(int valor) throws PersonagemInvalidoException {
+		setManaAtual(valor);
+	}
+
+	@Override
+	public String getDescricaoHabilidade() {
+		return "gasta " + MANA_HABILIDADE + " de mana e causa 2x o ataque base.";
+	}
 }

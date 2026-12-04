@@ -51,7 +51,7 @@ class CombateTest {
 	@Test
 	void malakarUsaEspecialUmaVezAbaixoDaMetade() throws Exception {
 		Malakar malakar = new Malakar();
-		malakar.receberDano(70);
+		malakar.receberDano(60);
 		assertFalse(malakar.deveUsarEspecial()); // exatamente na metade
 		malakar.receberDano(1);
 		assertTrue(malakar.deveUsarEspecial());
@@ -66,7 +66,7 @@ class CombateTest {
 			chefe.aposAcao(false);
 		}
 		assertTrue(chefe.deveUsarEspecial());
-		assertEquals(28, chefe.habilidadeEspecial(0));
+		assertEquals(40, chefe.habilidadeEspecial(0));
 		assertEquals(0, chefe.getForcaAtual());
 	}
 

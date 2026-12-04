@@ -1,12 +1,12 @@
-
 package persistencia;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
-import java.nio.file.StandardOpenOption;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,82 +17,67 @@ import excecoes.PersistenciaException;
  */
 public class GerenciadorArquivos {
 
-    /**
-     * Cria o gerenciador.
-     */
-    public GerenciadorArquivos() {
-    }
+	/**
+	 * Cria o gerenciador.
+	 */
+	public GerenciadorArquivos() {
+	}
 
-    /**
-     * Grava as linhas, criando a pasta se preciso.
-     *
-     * @param arquivo destino
-     * @param linhas conteúdo
-     * @param acrescentar true para manter o que já existe
-     * @throws PersistenciaException se a gravação falhar
-     */
-    public void gravarArquivo(File arquivo, List<String> linhas,
-            boolean acrescentar) throws PersistenciaException {
+	/**
+	 * Grava as linhas sem arriscar o arquivo anterior: escreve primeiro em um
+	 * arquivo temporário na mesma pasta e só substitui o destino se der certo.
+	 *
+	 * @param arquivo destino
+	 * @param linhas conteúdo completo do arquivo
+	 * @throws PersistenciaException se a gravação falhar
+	 */
+	public void gravarArquivo(File arquivo, List<String> linhas) throws PersistenciaException {
+		Path destino = arquivo.getAbsoluteFile().toPath();
+		Path temporario = null;
 
-        StandardOpenOption modo = acrescentar
-                ? StandardOpenOption.APPEND
-                : StandardOpenOption.TRUNCATE_EXISTING;
+		try {
+			Files.createDirectories(destino.getParent());
+			temporario = Files.createTempFile(destino.getParent(), "gravando", ".tmp");
+			Files.write(temporario, linhas, StandardCharsets.UTF_8);
 
-        try {
-            File pasta = arquivo.getParentFile();
+			try {
+				Files.move(temporario, destino, StandardCopyOption.REPLACE_EXISTING,
+						StandardCopyOption.ATOMIC_MOVE);
+			} catch (AtomicMoveNotSupportedException e) {
+				Files.move(temporario, destino, StandardCopyOption.REPLACE_EXISTING);
+			}
+		} catch (IOException e) {
+			throw new PersistenciaException("Erro ao gravar o arquivo " + arquivo.getName() + ".");
+		} finally {
+			// se a troca não aconteceu, o temporário não deve sobrar na pasta
+			if (temporario != null) {
+				temporario.toFile().delete();
+			}
+		}
+	}
 
-            if (pasta != null && !pasta.exists()) {
-                pasta.mkdirs();
-            }
+	/**
+	 * Lê todas as linhas.
+	 *
+	 * @param arquivo origem
+	 * @return linhas do arquivo
+	 * @throws PersistenciaException se a leitura falhar
+	 */
+	public List<String> lerArquivo(File arquivo) throws PersistenciaException {
+		try {
+			return new ArrayList<String>(Files.readAllLines(arquivo.toPath(), StandardCharsets.UTF_8));
+		} catch (IOException e) {
+			throw new PersistenciaException("Erro ao ler o arquivo " + arquivo.getName() + ".");
+		}
+	}
 
-            // UTF-8 fixo para o arquivo abrir igual em qualquer computador
-            try (PrintWriter escritor = new PrintWriter(
-                    Files.newBufferedWriter(arquivo.toPath(),
-                            StandardCharsets.UTF_8,
-                            StandardOpenOption.CREATE, modo))) {
-
-                for (String linha : linhas) {
-                    escritor.println(linha);
-                }
-
-                if (escritor.checkError()) {
-                    throw new IOException("falha durante a escrita.");
-                }
-            }
-
-        } catch (IOException e) {
-            throw new PersistenciaException(
-                    "Erro ao gravar arquivo: " + e.getMessage());
-        }
-    }
-
-    /**
-     * Lê todas as linhas.
-     *
-     * @param arquivo origem
-     * @return linhas do arquivo
-     * @throws PersistenciaException se a leitura falhar
-     */
-    public List<String> lerArquivo(File arquivo)
-            throws PersistenciaException {
-
-        try {
-            return new ArrayList<String>(Files.readAllLines(
-                    arquivo.toPath(), StandardCharsets.UTF_8));
-
-        } catch (IOException e) {
-            throw new PersistenciaException(
-                    "Erro ao ler arquivo: " + e.getMessage());
-        }
-    }
-
-    /**
-     * Verifica se o arquivo existe.
-     *
-     * @param arquivo caminho
-     * @return true se for um arquivo existente
-     */
-    public boolean arquivoExiste(File arquivo) {
-        return arquivo.exists() && arquivo.isFile();
-    }
+	/**
+	 * Verifica se o arquivo existe.
+	 *
+	 * @param arquivo caminho
+	 * @return true se for um arquivo existente
+	 */
+	public boolean arquivoExiste(File arquivo) {
+		return arquivo.exists() && arquivo.isFile();
+	}
 }
