@@ -6,12 +6,25 @@ import excecoes.AcaoInvalidaException;
 import inimigos.Inimigo;
 import personagens.Personagem;
 
+/**
+ * Controla os turnos entre o jogador e um inimigo.
+ * <p>Regras: o dano é o ataque menos a defesa do alvo, nunca negativo. Cada ação
+ * válida do jogador é seguida pela ação do inimigo, se ele ainda estiver vivo.</p>
+ */
 public class Combate {
 
 	private final Personagem jogador;
 	private final Inimigo inimigo;
 	private final Inventario inventario;
 	
+	/**
+	 * Cria o combate.
+	 *
+	 * @param jogador personagem do jogador
+	 * @param inimigo adversário
+	 * @param inventario poções disponíveis
+	 * @throws NullPointerException se algum argumento for nulo
+	 */
 	public Combate(Personagem jogador, Inimigo inimigo, Inventario inventario) {
 		this.jogador = Objects.requireNonNull(jogador, "O jogador não pode ser nulo.");
 		this.inimigo = Objects.requireNonNull(inimigo, "O inimigo não pode ser nulo.");
@@ -19,10 +32,21 @@ public class Combate {
 	}
 	
 	//inimigo desse encontro
+	/**
+	 * Informa o adversário deste combate.
+	 *
+	 * @return o inimigo
+	 */
 	public Inimigo getInimigo() {
 		return inimigo;
 	}
 
+	/**
+	 * Ataque básico do jogador seguido do turno do inimigo.
+	 *
+	 * @return texto do turno
+	 * @throws AcaoInvalidaException se o combate já terminou
+	 */
 	public String atacar() throws AcaoInvalidaException {
 		validarCombate();
 		int dano = Math.max(0, jogador.atacar() - inimigo.getDefesa());
@@ -32,6 +56,12 @@ public class Combate {
 		return log;
 	}
 	
+	/**
+	 * Coloca o jogador em defesa e executa o turno do inimigo.
+	 *
+	 * @return texto do turno
+	 * @throws AcaoInvalidaException se o combate já terminou
+	 */
 	public String defender() throws AcaoInvalidaException {
 		validarCombate();
 		jogador.defender();
@@ -40,6 +70,12 @@ public class Combate {
 		return log;
 	}
 	
+	/**
+	 * Usa a habilidade especial e executa o turno do inimigo.
+	 *
+	 * @return texto do turno
+	 * @throws AcaoInvalidaException se faltar recurso ou o combate já terminou
+	 */
 	public String usarHabilidade() throws AcaoInvalidaException {
 		validarCombate();
 		if (!jogador.podeUsarHabilidade()) {
@@ -53,6 +89,12 @@ public class Combate {
 		return log;
 	}
 	
+	/**
+	 * Usa uma poção e executa o turno do inimigo.
+	 *
+	 * @return texto do turno
+	 * @throws AcaoInvalidaException se não houver poção ou o combate já terminou
+	 */
 	public String usarPocao() throws AcaoInvalidaException {
 		validarCombate();
 		int vidaAntes = jogador.getVidaAtual();

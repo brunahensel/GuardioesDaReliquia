@@ -1,3 +1,5 @@
+
+
 package persistencia;
 
 import java.io.File;
@@ -23,16 +25,16 @@ import personagens.Guerreiro;
 import personagens.Mago;
 import personagens.Personagem;
 
-/*
- * Salva e carrega partidas
+/**
+ * Salva e carrega partidas.
  */
 public class GerenciadorPartida {
 
     private final File arquivo;
     private final GerenciadorArquivos gerenciadorArquivos;
 
-    /*
-     * Usa dados/partida.txt como arquivo padrão
+    /**
+     * Usa dados/partida.txt como arquivo padrão.
      */
     public GerenciadorPartida() {
         this.arquivo = new File("dados/partida.txt");
@@ -41,8 +43,8 @@ public class GerenciadorPartida {
 
     // SALVAR PARTIDA
 
-    /*
-     * Salva no arquivo padrão
+    /**
+     * Salva no arquivo padrão.
      *
      * @param partida partida atual
      * @throws PersistenciaException se não puder salvar
@@ -53,8 +55,8 @@ public class GerenciadorPartida {
         salvarPartida(partida, arquivo);
     }
 
-    /*
-     * Salva no arquivo escolhido
+    /**
+     * Salva no arquivo escolhido.
      *
      * @param partida partida atual
      * @param arquivo destino
@@ -316,6 +318,14 @@ public class GerenciadorPartida {
                         "O arquivo contém dados inesperados.");
             }
 
+            // em andamento, os dois lados precisam estar vivos e deve haver inimigo
+            boolean semInimigo = "Nenhum".equals(classeInimigo);
+
+            if (!semInimigo && (vidaAtual == 0 || vidaInimigo == 0)) {
+                throw new PersistenciaException(
+                        "O arquivo tem um combate com lutador sem vida.");
+            }
+
             // RECONSTRÓI A PARTIDA
 
             Partida partida = new Partida(jogador);
@@ -331,6 +341,11 @@ public class GerenciadorPartida {
             // Restaura o progresso
             partida.restaurarAndamento(
                     indiceInimigo, pontuacao);
+
+            if (semInimigo && !partida.partidaFinalizada()) {
+                throw new PersistenciaException(
+                        "Falta o inimigo atual no arquivo salvo.");
+            }
 
             // RESTAURA O INIMIGO ATUAL
 
@@ -395,8 +410,8 @@ public class GerenciadorPartida {
 
     // LER ARQUIVO SALVO
 
-    /*
-     * Lê o conteúdo do arquivo padrão
+    /**
+     * Lê o conteúdo do arquivo padrão.
      *
      * @return linhas salvas
      * @throws PersistenciaException se não houver partida salva

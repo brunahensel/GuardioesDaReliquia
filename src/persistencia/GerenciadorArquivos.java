@@ -1,3 +1,4 @@
+
 package persistencia;
 
 import java.io.File;
@@ -11,26 +12,25 @@ import java.util.List;
 
 import excecoes.PersistenciaException;
 
-/*
- * Lê e grava arquivos de texto em UTF-8
+/**
+ * Lê e grava arquivos de texto em UTF-8.
  */
 public class GerenciadorArquivos {
 
-    /*
-     * Cria o gerenciador
+    /**
+     * Cria o gerenciador.
      */
     public GerenciadorArquivos() {
     }
 
-    /*
-     * Grava as linhas criando a pasta se preciso
+    /**
+     * Grava as linhas, criando a pasta se preciso.
      *
      * @param arquivo destino
      * @param linhas conteúdo
      * @param acrescentar true para manter o que já existe
      * @throws PersistenciaException se a gravação falhar
      */
-    
     public void gravarArquivo(File arquivo, List<String> linhas,
             boolean acrescentar) throws PersistenciaException {
 
@@ -66,7 +66,7 @@ public class GerenciadorArquivos {
         }
     }
 
-    /*
+    /**
      * Lê todas as linhas.
      *
      * @param arquivo origem
@@ -86,7 +86,7 @@ public class GerenciadorArquivos {
         }
     }
 
-    /*
+    /**
      * Verifica se o arquivo existe.
      *
      * @param arquivo caminho

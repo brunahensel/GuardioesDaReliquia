@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"dominio"},{"l":"excecoes"},{"l":"inimigos"},{"l":"persistencia"},{"l":"personagens"},{"l":"principal"},{"l":"telas"}];updateSearchResults();

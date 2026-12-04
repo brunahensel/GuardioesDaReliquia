@@ -6,8 +6,10 @@ import java.awt.Color;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.File;
 
 import javax.swing.JButton;
+import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -15,16 +17,21 @@ import javax.swing.JPanel;
 import javax.swing.JProgressBar;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
+import javax.swing.filechooser.FileNameExtensionFilter;
 
 import dominio.Partida;
 import excecoes.AcaoInvalidaException;
 import excecoes.PersistenciaException;
 import inimigos.Inimigo;
+import persistencia.GerenciadorPartida;
 import personagens.Arqueiro;
 import personagens.Guerreiro;
 import personagens.Mago;
 import personagens.Personagem;
 
+/**
+ * Janela das batalhas, com opção de salvar.
+ */
 public class TelaCombate extends JFrame {
 
     private static final long serialVersionUID = 1L;
@@ -53,8 +60,14 @@ public class TelaCombate extends JFrame {
     private JButton btnDefender;
     private JButton btnHabilidade;
     private JButton btnPocao;
+    private JButton btnSalvar;
     private JButton btnMenu;
 
+    /**
+     * Monta a janela para uma partida em andamento.
+     *
+     * @param partida partida nova ou carregada
+     */
     public TelaCombate(Partida partida) {
         this.partida = partida;
         this.inimigoEmTela = partida.getInimigoAtual();
@@ -140,15 +153,17 @@ public class TelaCombate extends JFrame {
         btnDefender = new JButton("Defender");
         btnHabilidade = new JButton("Habilidade");
         btnPocao = new JButton("Poção");
+        btnSalvar = new JButton("Salvar");
         btnMenu = new JButton("Menu");
 
         btnMenu.setEnabled(false);
 
-        JPanel painelBotoes = new JPanel(new GridLayout(1, 5, 5, 5));
+        JPanel painelBotoes = new JPanel(new GridLayout(1, 6, 5, 5));
         painelBotoes.add(btnAtacar);
         painelBotoes.add(btnDefender);
         painelBotoes.add(btnHabilidade);
         painelBotoes.add(btnPocao);
+        painelBotoes.add(btnSalvar);
         painelBotoes.add(btnMenu);
 
         add(painelBotoes, BorderLayout.SOUTH);
@@ -178,6 +193,13 @@ public class TelaCombate extends JFrame {
             @Override
             public void actionPerformed(ActionEvent e) {
                 usarPocao();
+            }
+        });
+
+        btnSalvar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                salvarPartida();
             }
         });
 
@@ -222,6 +244,47 @@ public class TelaCombate extends JFrame {
             String log = partida.getCombate().usarPocao();
             depoisDaAcao(log);
         } catch (AcaoInvalidaException e) {
+            mostrarAviso(e.getMessage());
+        }
+    }
+
+    // Salva a partida no arquivo escolhido pelo jogador
+    private void salvarPartida() {
+        File pasta = new File("dados");
+        pasta.mkdirs();
+
+        JFileChooser seletor = new JFileChooser(pasta);
+        seletor.setDialogTitle("Salvar partida");
+        seletor.setFileFilter(new FileNameExtensionFilter(
+                "Partida salva (*.txt)", "txt"));
+        seletor.setSelectedFile(new File(pasta, "partida.txt"));
+
+        if (seletor.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+
+        File arquivo = seletor.getSelectedFile();
+
+        if (!arquivo.getName().toLowerCase().endsWith(".txt")) {
+            arquivo = new File(arquivo.getPath() + ".txt");
+        }
+
+        // o ranking usa a mesma pasta e nao pode ser sobrescrito
+        if (arquivo.getName().equalsIgnoreCase("ranking.txt")) {
+            mostrarAviso("Escolha outro nome: ranking.txt guarda o ranking.");
+            return;
+        }
+
+        if (arquivo.exists() && JOptionPane.showConfirmDialog(this,
+                "O arquivo já existe. Deseja substituir?", "Salvar partida",
+                JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+            new GerenciadorPartida().salvarPartida(partida, arquivo);
+            areaLog.append("Partida salva em " + arquivo.getName() + ".\n\n");
+        } catch (PersistenciaException e) {
             mostrarAviso(e.getMessage());
         }
     }
@@ -315,6 +378,7 @@ public class TelaCombate extends JFrame {
         btnDefender.setEnabled(false);
         btnHabilidade.setEnabled(false);
         btnPocao.setEnabled(false);
+        btnSalvar.setEnabled(false);
         btnMenu.setEnabled(true);
 
         String mensagem;

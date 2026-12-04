@@ -7,23 +7,23 @@ import java.util.List;
 
 import excecoes.PersistenciaException;
 
-/*
- * Grava e consulta o ranking no formato nome;classe;pontos
+/**
+ * Grava e consulta o ranking no formato nome;classe;pontos.
  */
 public class GerenciadorRanking {
 
     private File arquivo;
     private GerenciadorArquivos gerenciadorArquivos;
 
-    /*
-     * Usa dados/ranking.txt
+    /**
+     * Usa dados/ranking.txt.
      */
     public GerenciadorRanking() {
         this(new File("dados/ranking.txt"));
     }
 
-    /*
-     * Usa o arquivo informado
+    /**
+     * Usa o arquivo informado.
      *
      * @param arquivo arquivo do ranking
      */
@@ -33,8 +33,8 @@ public class GerenciadorRanking {
     }
 
     // REGISTRAR PONTUACAO
-    /*
-     * Acrescenta um resultado
+    /**
+     * Acrescenta um resultado.
      *
      * @param nome nome do jogador
      * @param classe classe do personagem
@@ -69,8 +69,8 @@ public class GerenciadorRanking {
     }
 
     // CONSULTA AO RANKING
-    /*
-     * Lista os resultados da maior para a menor pontuação
+    /**
+     * Lista os resultados da maior para a menor pontuação.
      *
      * @return linhas válidas ordenadas
      * @throws PersistenciaException se a leitura falhar

@@ -1,7 +1,6 @@
 package telas;
 
 import java.awt.BorderLayout;
-
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
@@ -24,6 +23,9 @@ import personagens.Guerreiro;
 import personagens.Mago;
 import personagens.Personagem;
 
+/**
+ * Janela de escolha de nome e classe.
+ */
 public class TelaPersonagem extends JFrame {
 
 	private static final long serialVersionUID = 1L;
@@ -35,6 +37,9 @@ public class TelaPersonagem extends JFrame {
 	private JButton btnIniciar;
 	private JButton btnVoltar;
 
+	/**
+	 * Monta a janela.
+	 */
 	public TelaPersonagem() {
 		//configurações da janela
 		setTitle("Escolha seu personagem");
