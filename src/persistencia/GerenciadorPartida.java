@@ -1,5 +1,3 @@
-
-
 package persistencia;
 
 import java.io.File;
@@ -25,11 +23,17 @@ import personagens.Guerreiro;
 import personagens.Mago;
 import personagens.Personagem;
 
+/*
+ * Salva e carrega partidas
+ */
 public class GerenciadorPartida {
 
     private final File arquivo;
     private final GerenciadorArquivos gerenciadorArquivos;
 
+    /*
+     * Usa dados/partida.txt como arquivo padrão
+     */
     public GerenciadorPartida() {
         this.arquivo = new File("dados/partida.txt");
         this.gerenciadorArquivos = new GerenciadorArquivos();
@@ -37,12 +41,25 @@ public class GerenciadorPartida {
 
     // SALVAR PARTIDA
 
+    /*
+     * Salva no arquivo padrão
+     *
+     * @param partida partida atual
+     * @throws PersistenciaException se não puder salvar
+     */
     public void salvarPartida(Partida partida)
             throws PersistenciaException {
 
         salvarPartida(partida, arquivo);
     }
 
+    /*
+     * Salva no arquivo escolhido
+     *
+     * @param partida partida atual
+     * @param arquivo destino
+     * @throws PersistenciaException se não puder salvar
+     */
     public void salvarPartida(Partida partida, File arquivo)
             throws PersistenciaException {
 
@@ -157,12 +174,25 @@ public class GerenciadorPartida {
 
     // CARREGAR PARTIDA
 
+    /**
+     * Carrega do arquivo padrão.
+     *
+     * @return partida restaurada
+     * @throws PersistenciaException se o arquivo for inválido
+     */
     public Partida carregarPartida()
             throws PersistenciaException {
 
         return carregarPartida(arquivo);
     }
 
+    /**
+     * Carrega do arquivo escolhido.
+     *
+     * @param arquivo origem
+     * @return partida restaurada
+     * @throws PersistenciaException se o arquivo for inválido
+     */
     public Partida carregarPartida(File arquivo)
             throws PersistenciaException {
 
@@ -365,6 +395,12 @@ public class GerenciadorPartida {
 
     // LER ARQUIVO SALVO
 
+    /*
+     * Lê o conteúdo do arquivo padrão
+     *
+     * @return linhas salvas
+     * @throws PersistenciaException se não houver partida salva
+     */
     public List<String> lerPartidaSalva()
             throws PersistenciaException {
 
