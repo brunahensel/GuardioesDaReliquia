@@ -6,10 +6,10 @@ import excecoes.AcaoInvalidaException;
 import inimigos.Inimigo;
 import personagens.Personagem;
 
-/**
+/*
  * Controla os turnos entre o jogador e um inimigo.
- * <p>Regras: o dano é o ataque menos a defesa do alvo, nunca negativo. Cada ação
- * válida do jogador é seguida pela ação do inimigo, se ele ainda estiver vivo.</p>
+ * Regras: o dano é o ataque menos a defesa do alvo, nunca negativo. Cada ação
+ * válida do jogador é seguida pela ação do inimigo, se ele ainda estiver vivo.
  */
 public class Combate {
 
@@ -17,8 +17,8 @@ public class Combate {
 	private final Inimigo inimigo;
 	private final Inventario inventario;
 	
-	/**
-	 * Cria o combate.
+	/*
+	 * Cria o combate
 	 *
 	 * @param jogador personagem do jogador
 	 * @param inimigo adversário
@@ -32,7 +32,7 @@ public class Combate {
 	}
 	
 	//inimigo desse encontro
-	/**
+	/*
 	 * Informa o adversário deste combate.
 	 *
 	 * @return o inimigo
@@ -41,8 +41,8 @@ public class Combate {
 		return inimigo;
 	}
 
-	/**
-	 * Ataque básico do jogador seguido do turno do inimigo.
+	/*
+	 * Ataque básico do jogador seguido do turno do inimigo
 	 *
 	 * @return texto do turno
 	 * @throws AcaoInvalidaException se o combate já terminou
@@ -56,8 +56,8 @@ public class Combate {
 		return log;
 	}
 	
-	/**
-	 * Coloca o jogador em defesa e executa o turno do inimigo.
+	/*
+	 * Coloca o jogador em defesa e executa o turno do inimigo
 	 *
 	 * @return texto do turno
 	 * @throws AcaoInvalidaException se o combate já terminou
@@ -70,8 +70,8 @@ public class Combate {
 		return log;
 	}
 	
-	/**
-	 * Usa a habilidade especial e executa o turno do inimigo.
+	/*
+	 * Usa a habilidade especial e executa o turno do inimigo
 	 *
 	 * @return texto do turno
 	 * @throws AcaoInvalidaException se faltar recurso ou o combate já terminou
@@ -89,8 +89,8 @@ public class Combate {
 		return log;
 	}
 	
-	/**
-	 * Usa uma poção e executa o turno do inimigo.
+	/*
+	 * Usa uma poção e executa o turno do inimigo
 	 *
 	 * @return texto do turno
 	 * @throws AcaoInvalidaException se não houver poção ou o combate já terminou

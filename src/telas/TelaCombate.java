@@ -1,4 +1,3 @@
-
 package telas;
 
 import java.awt.BorderLayout;
@@ -271,13 +270,20 @@ public class TelaCombate extends JFrame {
         boolean intervalo = partida.emIntervalo();
         boolean emCombate = !fim && !intervalo;
 
-        int turno = emCombate ? partida.getTurnos() + 1 : partida.getTurnos();
+        int turno = partida.getTurnos();
+        if (emCombate) {
+            turno = turno + 1; // turno que esta sendo jogado
+        }
 
         lblPontuacao.setText("Encontro " + partida.getEncontro() + " de 3 | Turno "
                 + turno + " | Pontuação: " + partida.getPontuacao());
 
         if (fim) {
-            lblSituacao.setText((partida.partidaVencida() ? "VITÓRIA!" : "DERROTA!")
+            String resultado = "DERROTA!";
+            if (partida.partidaVencida()) {
+                resultado = "VITÓRIA!";
+            }
+            lblSituacao.setText(resultado
                     + " Turnos: " + partida.getTurnos()
                     + " | Pontuação final: " + partida.getPontuacao());
         } else if (intervalo) {

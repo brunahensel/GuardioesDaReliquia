@@ -183,7 +183,11 @@ class CasosObrigatoriosTest {
 	private void recusa(File arquivo, List<String> base, String chave, String valor)
 			throws Exception {
 		List<String> alterado = new ArrayList<String>(base);
-		alterado.replaceAll(l -> l.startsWith(chave + "=") ? chave + "=" + valor : l);
+		for (int i = 0; i < alterado.size(); i++) {
+			if (alterado.get(i).startsWith(chave + "=")) {
+				alterado.set(i, chave + "=" + valor);
+			}
+		}
 		Files.write(arquivo.toPath(), alterado);
 		assertThrows(PersistenciaException.class,
 				() -> gerenciador.carregarPartida(arquivo));

@@ -24,24 +24,28 @@ public class GerenciadorRanking {
 	private final File arquivo;
 	private final GerenciadorArquivos arquivos = new GerenciadorArquivos();
 
+	//SOBRECARGA: é mesmo nome com parâmetros diferentes
+	//como esses dois construtores.
+	
 	/**
-	 * Usa o ranking da pasta de dados configurada.
+	 * Usa o ranking da pasta de dados configurada
 	 */
 	public GerenciadorRanking() {
 		this(new Configuracao().getArquivoRanking());
 	}
 
 	/**
-	 * Usa o arquivo informado.
+	 * Usa o arquivo informado
 	 *
 	 * @param arquivo arquivo do ranking
 	 */
+	
 	public GerenciadorRanking(File arquivo) {
 		this.arquivo = arquivo;
 	}
 
 	/**
-	 * Acrescenta um resultado.
+	 * Acrescenta um resultado
 	 *
 	 * @param nome nome do jogador
 	 * @param classe classe do personagem
@@ -50,6 +54,7 @@ public class GerenciadorRanking {
 	 * @param turnos turnos concluídos
 	 * @throws PersistenciaException se os dados forem inválidos ou a gravação falhar
 	 */
+	
 	public void registrarPontuacao(String nome, String classe, int pontuacao,
 			String resultado, int turnos) throws PersistenciaException {
 

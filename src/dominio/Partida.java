@@ -14,11 +14,11 @@ import inimigos.ODestruidor;
 import persistencia.GerenciadorRanking;
 import personagens.Personagem;
 
-/**
- * Reúne jogador, inventário, os três inimigos e a pontuação.
- * <p>Regras: os inimigos são enfrentados na ordem Gruk, Malakar e O Destruidor,
+/*
+ * Reúne jogador, inventário, os três inimigos e a pontuação
+ * Regras: os inimigos são enfrentados na ordem Gruk, Malakar e O Destruidor,
  * valendo 100, 150 e 200 pontos. Na vitória, soma-se a vida restante
- * arredondada para baixo em múltiplos de 10.</p>
+ * arredondada para baixo em múltiplos de 10.
  */
 public class Partida {
 
@@ -33,8 +33,8 @@ public class Partida {
 	private Combate combate;
 	private boolean rankingRegistrado;
 
-	/**
-	 * Inicia uma partida com três poções.
+	/*
+	 * Inicia uma partida com três poções
 	 *
 	 * @param jogador personagem escolhido
 	 * @throws InimigoInvalidoException se um inimigo não puder ser criado
@@ -65,8 +65,8 @@ public class Partida {
 
 	// Gets
 
-	/**
-	 * Informa o jogador.
+	/*
+	 * Informa o jogador
 	 *
 	 * @return o personagem
 	 */
@@ -74,8 +74,8 @@ public class Partida {
 		return jogador;
 	}
 
-	/**
-	 * Informa o inventário.
+	/*
+	 * Informa o inventário
 	 *
 	 * @return o inventário
 	 */
@@ -85,8 +85,8 @@ public class Partida {
 
 
 
-	/**
-	 * Informa a pontuação.
+	/*
+	 * Informa a pontuação
 	 *
 	 * @return pontos acumulados
 	 */
@@ -94,8 +94,8 @@ public class Partida {
 		return pontuacao;
 	}
 
-	/**
-	 * Conta os inimigos vencidos.
+	/*
+	 * Conta os inimigos vencidos
 	 *
 	 * @return de zero a três
 	 */
@@ -103,15 +103,14 @@ public class Partida {
 		return indiceInimigoAtual;
 	}
 
-	// Verifica o índice do inimigo
+	//Verifica o índice do inimigo
 
 
-	// Verifica estado da partida
+	//Verifica estado da partida
 
 
-	/**
-	 * Verifica se o jogador venceu.
-	 *
+	/*
+	 * Verifica se o jogador venceu
 	 * @return true se derrotou todos os inimigos
 	 */
 	public boolean partidaVencida() {
@@ -135,32 +134,36 @@ public class Partida {
 
 	// Verifica se o combate terminou
 
-	/**
-	 * Informa o inimigo que está sendo enfrentado.
+	/*
+	 * Informa o inimigo que está sendo enfrentado
 	 *
 	 * @return o inimigo, ou null no intervalo e após o fim da partida
 	 */
 	public Inimigo getInimigoAtual() {
-		return combate == null ? null : combate.getInimigo();
+		if (combate == null) {
+			return null;
+		}
+		return combate.getInimigo();
 	}
 
-	/**
-	 * Informa o combate atual.
+	/*
+	 * Informa o combate atual
 	 *
 	 * @return o combate em andamento
 	 * @throws AcaoInvalidaException no intervalo entre encontros ou após o fim
 	 */
 	public Combate getCombate() throws AcaoInvalidaException {
 		if (combate == null) {
-			throw new AcaoInvalidaException(partidaFinalizada()
-					? "A partida já terminou."
-					: "Avance para o próximo encontro antes de agir.");
+			if (partidaFinalizada()) {
+				throw new AcaoInvalidaException("A partida já terminou.");
+			}
+			throw new AcaoInvalidaException("Avance para o próximo encontro antes de agir.");
 		}
 		return combate;
 	}
-
-	/**
-	 * Informa o inimigo do encontro atual, mesmo que já derrotado.
+	
+	/*
+	 * Informa o inimigo do encontro atual, mesmo que já derrotado
 	 *
 	 * @return inimigo do encontro atual
 	 */
@@ -168,8 +171,8 @@ public class Partida {
 		return inimigos.get(getEncontro() - 1);
 	}
 
-	/**
-	 * Informa quantos turnos foram concluídos.
+	/*
+	 * Informa quantos turnos foram concluídos
 	 *
 	 * @return turnos concluídos
 	 */
@@ -177,27 +180,30 @@ public class Partida {
 		return turnos;
 	}
 
-	/**
-	 * Informa o número do encontro atual.
+	/*
+	 * Informa o número do encontro atual
 	 *
 	 * @return de 1 a 3
 	 */
 	public int getEncontro() {
-		int encontro = intervalo ? indiceInimigoAtual : indiceInimigoAtual + 1;
+		int encontro = indiceInimigoAtual + 1;
+		if (intervalo) {
+			encontro = indiceInimigoAtual;
+		}
 		return Math.min(encontro, inimigos.size());
 	}
 
-	/**
-	 * Verifica se o jogador está entre dois encontros.
+	/*
+	 * Verifica se o jogador está entre dois encontros
 	 *
 	 * @return true enquanto o próximo encontro não for iniciado
 	 */
 	public boolean emIntervalo() {
 		return intervalo;
 	}
-
-	/**
-	 * Ataca o inimigo e conclui o turno.
+	
+	/*
+	 * Ataca o inimigo e conclui o turno
 	 *
 	 * @return texto do turno
 	 * @throws AcaoInvalidaException se a ação não for permitida
@@ -206,8 +212,8 @@ public class Partida {
 		return concluirTurno(getCombate().atacar());
 	}
 
-	/**
-	 * Defende e conclui o turno.
+	/*
+	 * Defende e conclui o turno
 	 *
 	 * @return texto do turno
 	 * @throws AcaoInvalidaException se a ação não for permitida
@@ -216,8 +222,8 @@ public class Partida {
 		return concluirTurno(getCombate().defender());
 	}
 
-	/**
-	 * Usa a habilidade especial e conclui o turno.
+	/*
+	 * Usa a habilidade especial e conclui o turno
 	 *
 	 * @return texto do turno
 	 * @throws AcaoInvalidaException se faltar recurso ou a ação não for permitida
@@ -226,9 +232,9 @@ public class Partida {
 		return concluirTurno(getCombate().usarHabilidade());
 	}
 
-	/**
+	/*
 	 * Usa uma poção. Em combate, consome o turno; no intervalo, não há ataque
-	 * do inimigo nem contagem de turno.
+	 * do inimigo nem contagem de turno
 	 *
 	 * @return texto do que aconteceu
 	 * @throws AcaoInvalidaException se não houver poção ou a partida terminou
@@ -248,8 +254,8 @@ public class Partida {
 		return log + verificarFimCombate();
 	}
 
-	/**
-	 * Inicia o próximo encontro, encerrando o intervalo.
+	/*
+	 * Inicia o próximo encontro, encerrando o intervalo
 	 *
 	 * @return texto com o nome do próximo inimigo
 	 * @throws AcaoInvalidaException se não estiver no intervalo
@@ -263,7 +269,7 @@ public class Partida {
 		return "Encontro " + getEncontro() + ": " + combate.getInimigo().getNome() + "\n";
 	}
 
-	/**
+	/*
 	 * Verifica se o combate terminou. Se o inimigo caiu, soma os pontos e abre o
 	 * intervalo; no último encontro, soma o bônus de vida.
 	 *
@@ -294,7 +300,7 @@ public class Partida {
 		return log;
 	}
 
-	/**
+	/*
 	 * Restaura o progresso de uma partida salva.
 	 *
 	 * @param derrotados inimigos já derrotados, de zero a dois
@@ -322,11 +328,14 @@ public class Partida {
 		this.pontuacao = pontuacao;
 		this.turnos = turnos;
 		this.intervalo = intervalo;
-		this.combate = intervalo ? null
-				: new Combate(jogador, inimigos.get(derrotados), inventario);
+		if (intervalo) {
+			this.combate = null;
+		} else {
+			this.combate = new Combate(jogador, inimigos.get(derrotados), inventario);
+		}
 	}
 
-	/**
+	/*
 	 * Verifica se a partida acabou.
 	 *
 	 * @return true após vitória ou derrota
@@ -335,7 +344,7 @@ public class Partida {
 		return jogador.estaDerrotado() || indiceInimigoAtual >= inimigos.size();
 	}
 
-	/**
+	/*
 	 * Grava o resultado no ranking uma única vez, com a partida encerrada.
 	 *
 	 * @param ranking onde gravar
@@ -345,8 +354,12 @@ public class Partida {
 		if (!partidaFinalizada() || rankingRegistrado) {
 			return;
 		}
+		String resultado = "Derrota";
+		if (partidaVencida()) {
+			resultado = "Vitória";
+		}
 		ranking.registrarPontuacao(jogador.getNome(), jogador.getClass().getSimpleName(),
-				pontuacao, partidaVencida() ? "Vitória" : "Derrota", turnos);
+				pontuacao, resultado, turnos);
 		rankingRegistrado = true;
 	}
 }
