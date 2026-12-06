@@ -15,9 +15,9 @@ import persistencia.GerenciadorRanking;
 import personagens.Personagem;
 
 /*
- * Reúne jogador, inventário, os três inimigos e a pontuação
- * Regras: os inimigos são enfrentados na ordem Gruk, Malakar e O Destruidor,
- * valendo 100, 150 e 200 pontos. Na vitória, soma-se a vida restante
+ * a partida tem jogador, inventário, os três inimigos e a pontuação
+ * regras: os inimigos são enfrentados na ordem Gruk, Malakar e O Destruidor,
+ * valendo 100, 150 e 200 pontos. Na vitória, soma a vida restante
  * arredondada para baixo em múltiplos de 10.
  */
 public class Partida {
@@ -34,7 +34,7 @@ public class Partida {
 	private boolean rankingRegistrado;
 
 	/*
-	 * Inicia uma partida com três poções
+	 * inicia uma partida com três poções
 	 *
 	 * @param jogador personagem escolhido
 	 * @throws InimigoInvalidoException se um inimigo não puder ser criado

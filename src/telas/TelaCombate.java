@@ -61,8 +61,8 @@ public class TelaCombate extends JFrame {
     private JLabel lblInventario;
     private JLabel lblSituacao;
 
-    /**
-     * Monta a janela para uma partida em andamento.
+    /*
+     * monta a janela para uma partida em andamento
      *
      * @param partida partida nova ou carregada
      */
