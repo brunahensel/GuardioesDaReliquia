@@ -67,7 +67,7 @@ A pasta de dados padrão é `dados`, a partir de onde o jogo é iniciado. A esco
 
 Os arquivos são texto em UTF-8. Partida e ranking têm identificação de versão na primeira linha.
 
-- **Partida:** `GUARDIOES_PARTIDA;1`, seguida de linhas `chave=valor`. Exemplo em `exemplos/partida-exemplo.txt` (use **Carregar Partida** para abrir).
+- **Partida:** `GUARDIOES_PARTIDA;1`, seguida de linhas `chave=valor`.
 - **Ranking:** `GUARDIOES_RANKING;1`, seguida de linhas `nome;classe;pontos;resultado;turnos`.
 
 **Gravação segura:** o conteúdo vai primeiro para um arquivo temporário na mesma pasta; só depois de gravado ele substitui o destino. Se falhar, o arquivo anterior permanece.
