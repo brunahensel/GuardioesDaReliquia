@@ -6,7 +6,7 @@ import excecoes.AcaoInvalidaException;
 import inimigos.Inimigo;
 import personagens.Personagem;
 
-/*
+/**
  * Controla os turnos entre o jogador e um inimigo.
  * Regras: o dano é o ataque menos a defesa do alvo, nunca negativo. Cada ação
  * válida do jogador é seguida pela ação do inimigo, se ele ainda estiver vivo.
@@ -17,7 +17,7 @@ public class Combate {
 	private final Inimigo inimigo;
 	private final Inventario inventario;
 	
-	/*
+	/**
 	 * Cria o combate
 	 *
 	 * @param jogador personagem do jogador
@@ -32,7 +32,7 @@ public class Combate {
 	}
 	
 	//inimigo desse encontro
-	/*
+	/**
 	 * Informa o adversário deste combate.
 	 *
 	 * @return o inimigo
@@ -41,7 +41,7 @@ public class Combate {
 		return inimigo;
 	}
 
-	/*
+	/**
 	 * Ataque básico do jogador seguido do turno do inimigo
 	 *
 	 * @return texto do turno
@@ -56,7 +56,7 @@ public class Combate {
 		return log;
 	}
 	
-	/*
+	/**
 	 * Coloca o jogador em defesa e executa o turno do inimigo
 	 *
 	 * @return texto do turno
@@ -70,7 +70,7 @@ public class Combate {
 		return log;
 	}
 	
-	/*
+	/**
 	 * Usa a habilidade especial e executa o turno do inimigo
 	 *
 	 * @return texto do turno
@@ -89,7 +89,7 @@ public class Combate {
 		return log;
 	}
 	
-	/*
+	/**
 	 * Usa uma poção e executa o turno do inimigo
 	 *
 	 * @return texto do turno

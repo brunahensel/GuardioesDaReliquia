@@ -1,0 +1,17 @@
+GUARDIOES_PARTIDA;1
+classe=Mago
+nome=Bruna
+vidaMaxima=100
+ataque=25
+defesa=8
+vida=76
+defendendo=false
+recurso=8
+derrotados=1
+pontuacao=100
+turnos=4
+intervalo=true
+itens=3
+item0=Poção de Cura;100
+item1=Poção de Cura;100
+item2=Poção de Cura;100

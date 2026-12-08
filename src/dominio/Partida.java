@@ -14,7 +14,7 @@ import inimigos.ODestruidor;
 import persistencia.GerenciadorRanking;
 import personagens.Personagem;
 
-/*
+/**
  * a partida tem jogador, inventário, os três inimigos e a pontuação
  * regras: os inimigos são enfrentados na ordem Gruk, Malakar e O Destruidor,
  * valendo 100, 150 e 200 pontos. Na vitória, soma a vida restante
@@ -33,7 +33,7 @@ public class Partida {
 	private Combate combate;
 	private boolean rankingRegistrado;
 
-	/*
+	/**
 	 * inicia uma partida com três poções
 	 *
 	 * @param jogador personagem escolhido
@@ -65,7 +65,7 @@ public class Partida {
 
 	// Gets
 
-	/*
+	/**
 	 * Informa o jogador
 	 *
 	 * @return o personagem
@@ -74,7 +74,7 @@ public class Partida {
 		return jogador;
 	}
 
-	/*
+	/**
 	 * Informa o inventário
 	 *
 	 * @return o inventário
@@ -85,7 +85,7 @@ public class Partida {
 
 
 
-	/*
+	/**
 	 * Informa a pontuação
 	 *
 	 * @return pontos acumulados
@@ -94,7 +94,7 @@ public class Partida {
 		return pontuacao;
 	}
 
-	/*
+	/**
 	 * Conta os inimigos vencidos
 	 *
 	 * @return de zero a três
@@ -109,7 +109,7 @@ public class Partida {
 	//Verifica estado da partida
 
 
-	/*
+	/**
 	 * Verifica se o jogador venceu
 	 * @return true se derrotou todos os inimigos
 	 */
@@ -134,7 +134,7 @@ public class Partida {
 
 	// Verifica se o combate terminou
 
-	/*
+	/**
 	 * Informa o inimigo que está sendo enfrentado
 	 *
 	 * @return o inimigo, ou null no intervalo e após o fim da partida
@@ -146,7 +146,7 @@ public class Partida {
 		return combate.getInimigo();
 	}
 
-	/*
+	/**
 	 * Informa o combate atual
 	 *
 	 * @return o combate em andamento
@@ -162,7 +162,7 @@ public class Partida {
 		return combate;
 	}
 	
-	/*
+	/**
 	 * Informa o inimigo do encontro atual, mesmo que já derrotado
 	 *
 	 * @return inimigo do encontro atual
@@ -171,7 +171,7 @@ public class Partida {
 		return inimigos.get(getEncontro() - 1);
 	}
 
-	/*
+	/**
 	 * Informa quantos turnos foram concluídos
 	 *
 	 * @return turnos concluídos
@@ -180,7 +180,7 @@ public class Partida {
 		return turnos;
 	}
 
-	/*
+	/**
 	 * Informa o número do encontro atual
 	 *
 	 * @return de 1 a 3
@@ -193,7 +193,7 @@ public class Partida {
 		return Math.min(encontro, inimigos.size());
 	}
 
-	/*
+	/**
 	 * Verifica se o jogador está entre dois encontros
 	 *
 	 * @return true enquanto o próximo encontro não for iniciado
@@ -202,7 +202,7 @@ public class Partida {
 		return intervalo;
 	}
 	
-	/*
+	/**
 	 * Ataca o inimigo e conclui o turno
 	 *
 	 * @return texto do turno
@@ -212,7 +212,7 @@ public class Partida {
 		return concluirTurno(getCombate().atacar());
 	}
 
-	/*
+	/**
 	 * Defende e conclui o turno
 	 *
 	 * @return texto do turno
@@ -222,7 +222,7 @@ public class Partida {
 		return concluirTurno(getCombate().defender());
 	}
 
-	/*
+	/**
 	 * Usa a habilidade especial e conclui o turno
 	 *
 	 * @return texto do turno
@@ -232,7 +232,7 @@ public class Partida {
 		return concluirTurno(getCombate().usarHabilidade());
 	}
 
-	/*
+	/**
 	 * Usa uma poção. Em combate, consome o turno; no intervalo, não há ataque
 	 * do inimigo nem contagem de turno
 	 *
@@ -254,7 +254,7 @@ public class Partida {
 		return log + verificarFimCombate();
 	}
 
-	/*
+	/**
 	 * Inicia o próximo encontro, encerrando o intervalo
 	 *
 	 * @return texto com o nome do próximo inimigo
@@ -269,7 +269,7 @@ public class Partida {
 		return "Encontro " + getEncontro() + ": " + combate.getInimigo().getNome() + "\n";
 	}
 
-	/*
+	/**
 	 * Verifica se o combate terminou. Se o inimigo caiu, soma os pontos e abre o
 	 * intervalo; no último encontro, soma o bônus de vida.
 	 *
@@ -300,7 +300,7 @@ public class Partida {
 		return log;
 	}
 
-	/*
+	/**
 	 * Restaura o progresso de uma partida salva.
 	 *
 	 * @param derrotados inimigos já derrotados, de zero a dois
@@ -335,7 +335,7 @@ public class Partida {
 		}
 	}
 
-	/*
+	/**
 	 * Verifica se a partida acabou.
 	 *
 	 * @return true após vitória ou derrota
@@ -344,7 +344,7 @@ public class Partida {
 		return jogador.estaDerrotado() || indiceInimigoAtual >= inimigos.size();
 	}
 
-	/*
+	/**
 	 * Grava o resultado no ranking uma única vez, com a partida encerrada.
 	 *
 	 * @param ranking onde gravar

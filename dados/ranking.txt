@@ -1,0 +1,3 @@
+GUARDIOES_RANKING;1
+Isabelly;Arqueiro;250;Derrota;19
+Bruna;Mago;470;Vitória;26

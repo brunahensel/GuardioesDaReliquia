@@ -1,3 +1,0 @@
-GUARDIOES_RANKING;1
-Bruna;Mago;470;Vitória;23
-Luciana;Guerreiro;530;Vitória;42
